@@ -1,0 +1,48 @@
+﻿; Instalador da Pinstalgia para Windows. Quem o usa é o publicar.ps1, que diz a versão.
+#ifndef Versao
+  #define Versao "0.27.0"
+#endif
+
+[Setup]
+AppId={{6B0E5A0C-9C1B-4E57-8F0D-3A7C5D2E41B7}
+AppName=Pinstalgia
+AppVersion={#Versao}
+AppPublisher=rmmr111
+AppPublisherURL=https://github.com/rmmr111/pinstalgia
+AppSupportURL=https://github.com/rmmr111/pinstalgia/issues
+VersionInfoVersion={#Versao}
+DefaultDirName={autopf}\Pinstalgia
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0
+CloseApplications=yes
+SetupIconFile=..\windows\runner\resources\app_icon.ico
+UninstallDisplayIcon={app}\pinstalgia.exe
+OutputDir=..\publicar
+OutputBaseFilename=Pinstalgia_Setup
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+
+[Languages]
+Name: "pt"; MessagesFile: "compiler:Languages\Portuguese.isl"
+Name: "en"; MessagesFile: "compiler:Default.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+
+[InstallDelete]
+; Uma versão nova não fica misturada com restos da antiga. As viagens estão em Documentos e não se tocam.
+Type: filesandordirs; Name: "{app}\data"
+
+[Files]
+Source: "..\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Icons]
+Name: "{autoprograms}\Pinstalgia"; Filename: "{app}\pinstalgia.exe"
+Name: "{autodesktop}\Pinstalgia"; Filename: "{app}\pinstalgia.exe"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\pinstalgia.exe"; Description: "{cm:LaunchProgram,Pinstalgia}"; Flags: nowait postinstall skipifsilent

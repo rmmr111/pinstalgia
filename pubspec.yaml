@@ -1,0 +1,54 @@
+name: pinstalgia
+description: Planos e diários de viagem, sem conta e a funcionar sem internet.
+publish_to: 'none'
+version: 0.27.0+30
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  path_provider: ^2.1.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/dados/mundo.txt
+    - assets/dados/detalhe.txt
+    - assets/dados/fronteiras.txt
+    - assets/dados/paises.txt.gz
+    - assets/dados/nacoes.txt.gz
+    - assets/bandeiras/
+    - assets/relevo/
+    - assets/costa/
+    - assets/dados/terreno.txt.gz
+    - assets/dados/localidades.tsv.gz
+    - assets/dados/sitios.tsv.gz
+    - assets/dados/patrimonio.tsv.gz
+    - assets/dados/estradas.txt.gz
+    - assets/dados/ferrovias.txt.gz
+    - assets/letra/OFL.txt
+    - assets/licencas.txt
+  fonts:
+    - family: Newsreader
+      fonts:
+        - asset: assets/letra/Newsreader-Texto.ttf
+        - asset: assets/letra/Newsreader-Medio.ttf
+          weight: 500
+        - asset: assets/letra/Newsreader-Italico.ttf
+          style: italic
+    - family: NewsreaderTitulo
+      fonts:
+        - asset: assets/letra/Newsreader-Titulo.ttf
+    - family: Outras
+      fonts:
+        - asset: assets/letra/Outras.ttf
+        - asset: assets/letra/OutrasItalico.ttf
+          style: italic

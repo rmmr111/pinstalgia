@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-l="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pinstalgia</title>
+<meta name="description" content="Planos e diário de viagem para Android e Windows. Sem conta, sem anúncios e a funcionar sem rede.">
+<meta name="theme-color" content="#dde9ed" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0e1619" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Titulo;src:url(letra/Titulo.woff2);font-display:swap}
+@font-face{font-family:News;src:url(letra/Texto.woff2);font-display:swap}
+@font-face{font-family:News;src:url(letra/Italico.woff2);font-style:italic;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131516);--ink:light-dark(#17191a,#eceae6);--soft:light-dark(#5b6062,#a9abab);--line:light-dark(#d3d7d8,#35393b);--mar:light-dark(#dde9ed,#0e1619);--red:light-dark(#b4232a,#f2726a);--no:light-dark(#fff,#131516)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 News,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:Titulo,Georgia,serif;font-weight:400;line-height:1.06;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,50px)}h3{font-size:25px}p{margin:0;max-width:62ch}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+a:focus-visible,button:focus-visible,summary:focus-visible,.rolo:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+i,.nota{font-style:italic;color:var(--soft)}
+.w{max-width:1200px;margin:auto;padding-inline:clamp(20px,4vw,40px)}
+.bt{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;background:var(--red);color:var(--no);text-decoration:none;font-size:19px}
+.lig{display:inline-flex;align-items:center;min-height:48px;font-size:19px}
+[data-l=pt] [lang=en],[data-l=en] [lang=pt]{display:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+#topo{position:relative;background:var(--mar);display:flex;flex-direction:column}
+nav{display:flex;align-items:center;gap:8px 26px;padding-block:18px;font-size:17px;position:relative;z-index:1;width:100%}
+nav a{text-decoration:none;padding-block:10px}nav a:hover{text-decoration:underline}
+.nome{display:flex;gap:10px;align-items:center;font:25px Titulo,Georgia,serif;margin-right:auto}.nome img{width:34px;border-radius:8px}
+#lingua{font:inherit;color:inherit;background:none;border:0;min-width:44px;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+#frase{position:relative;z-index:1;padding-block:20px 34px;width:100%}
+#frase h1{font-size:clamp(44px,5.6vw,74px);max-width:8.6em}
+#frase p{margin-top:20px;font-size:20px;max-width:18.5em}#frase .acao{margin:28px 0 14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#frase .nota{font-size:16px;margin:0}
+#mapa{display:block;width:100%;height:auto}
+.esc{display:none}@media(prefers-color-scheme:dark){.cla{display:none!important}.esc{display:block}}
+:root[data-theme=light] .cla{display:block!important}:root[data-theme=light] .esc{display:none}
+:root[data-theme=dark] .cla{display:none!important}:root[data-theme=dark] .esc{display:block}
+.mapa img{display:block;width:100%;height:auto}.mapa .cla,.mapa .esc{width:100%}
+.legenda{font-size:15px;padding-block:12px}
+@media(min-width:901px){#topo{height:min(96vh,56vw);min-height:600px}.mapa{position:absolute;inset:82px 0 0}.mapa::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--mar) 34%,transparent 40%)}.mapa img{height:100%;object-fit:cover;object-position:100% 50%}#frase{margin-block:auto}#frase>div{max-width:43%}}
+@media(max-width:640px){nav .sec{display:none}.legenda{padding-inline:20px}}
+</style>
+<header id="topo">
+<nav class="w">
+<a class="nome" href="#topo"><img src="icone.svg" alt="" width="34" height="34">Pinstalgia</a>
+<a class="sec" href="#dentro"><span lang="pt">Por dentro</span><span lang="en">Inside</span></a>
+<a class="sec" href="#pc"><span lang="pt">No PC</span><span lang="en">On your PC</span></a>
+<a class="sec" href="#papel"><span lang="pt">No papel</span><span lang="en">On paper</span></a>
+<a class="sec" href="#instalar"><span lang="pt">Instalar</span><span lang="en">Install</span></a>
+<button id="lingua" type="button" aria-label="Read in English">EN</button>
+</nav>
+<div id="frase" class="w"><div>
+<h1><span lang="pt">Planeia a viagem. Guarda o que ficou dela.</span><span lang="en">Plan the trip. Keep what stayed with you.</span></h1>
+<p><span lang="pt">Mapas, planos e diário no mesmo sítio, no telemóvel e no PC. Sem conta, sem anúncios e a funcionar sem rede.</span><span lang="en">Maps, plans and a journal in one place, on your phone and PC. No account, no ads, and it works offline.</span></p>
+<p class="acao"><a class="bt" data-apk href="#instalar"><span lang="pt">Descarregar para Android</span><span lang="en">Download for Android</span></a><a class="lig" data-win href="#instalar"><span lang="pt">ou para Windows</span><span lang="en">or for Windows</span></a></p>
+<p class="nota"><span lang="pt">Grátis. Android 7 ou mais recente, Windows 10 ou 11.</span><span lang="en">Free. Android 7 or later, Windows 10 or 11. The app itself is in Portuguese for now.</span></p>
+</div></div>
+<div class="mapa">
+<picture class="cla"><source media="(max-width:900px)" srcset="img/mapa-alta-claro.webp" width="934" height="1245"><img src="img/mapa-larga-claro.webp" width="2400" height="1280" alt="Mapa da Escócia com o percurso de uma viagem de Edimburgo a Inverness"></picture>
+<picture class="esc"><source media="(max-width:900px)" srcset="img/mapa-alta-escuro.webp" width="934" height="1245"><img src="img/mapa-larga-escuro.webp" width="2400" height="1280" alt="Mapa da Escócia com o percurso de uma viagem de Edimburgo a Inverness"></picture>
+</div>
+</header>
+<p class="nota legenda w"><span lang="pt">Este mapa foi desenhado pela app. As viagens desta página são inventadas.</span><span lang="en">The app drew this map. The trips on this page are made up.</span></p>
+
+<style>
+section{padding-block:clamp(56px,8vw,104px)}
+.cab{display:grid;gap:18px;margin-bottom:40px}@media(min-width:800px){.cab{grid-template-columns:1fr 1fr;gap:48px;align-items:end}}
+.rolo{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px max(20px,calc((100vw - 1120px)/2)) 24px;scroll-padding-inline:max(20px,calc((100vw - 1120px)/2));scrollbar-width:thin}
+.rolo figure{margin:0;flex:none;scroll-snap-align:start}figcaption{margin-top:14px;font-size:17px;max-width:19em}figcaption b{display:block;font:23px/1.2 Titulo,Georgia,serif}
+.ecra{width:min(272px,72vw);border:1px solid var(--ink);border-radius:30px;overflow:hidden}
+.ecra img{width:100%;height:auto}.ecra .cla{display:block}
+</style>
+<section id="dentro">
+<div class="w cab"><h2><span lang="pt">Antes, durante e depois</span><span lang="en">Before, during and after</span></h2>
+<p><span lang="pt">Uma viagem começa como plano e, quando a fizeste, passa a memória. Podes também começar pelas fotografias: a app lê onde e quando foram tiradas e monta os dias.</span><span lang="en">A trip starts as a plan and becomes a memory once you have made it. You can also start from your photos: the app reads where and when they were taken and builds the days.</span></p></div>
+<div class="rolo" id="ecras" tabindex="0" role="region" aria-label="Ecrãs da app"></div>
+</section>
+
+<style>
+#pc{background:var(--mar)}
+#pc figure{margin:0 0 44px}#pc figure img{width:100%;height:auto;border:1px solid var(--ink)}#pc .cla{display:block}#pc figcaption{max-width:none}
+.tres{display:grid;gap:0 48px}.tres>div{border-top:1px solid var(--ink);padding-block:20px 28px;display:grid;gap:8px;align-content:start}
+@media(min-width:800px){.tres{grid-template-columns:repeat(3,1fr)}}
+</style>
+<section id="pc"><div class="w">
+<div class="cab"><h2><span lang="pt">No PC, com o mapa ao lado</span><span lang="en">On your PC, with the map beside you</span></h2>
+<p><span lang="pt">A mesma app, num ecrã maior: o mapa de um lado, o diário do outro. Boa para planear com calma e para escrever o que ficou por escrever.</span><span lang="en">The same app on a bigger screen: the map on one side, the journal on the other. Good for unhurried planning, and for writing what was left unwritten.</span></p></div>
+<figure><img class="cla" src="img/pc-claro.webp" width="2000" height="1200" loading="lazy" alt="A Pinstalgia no Windows, com o mapa da região de Zurique à esquerda e o diário à direita"><img class="esc" src="img/pc-escuro.webp" width="2000" height="1200" loading="lazy" alt="A Pinstalgia no Windows, com o mapa da região de Zurique à esquerda e o diário à direita">
+<figcaption class="nota"><span lang="pt">Mapa: © contribuidores do OpenStreetMap.</span><span lang="en">Map: © OpenStreetMap contributors.</span></figcaption></figure>
+<div class="tres">
+<div><h3><span lang="pt">Sincroniza pelo Wi-Fi</span><span lang="en">Syncs over Wi-Fi</span></h3><p><span lang="pt">Diretamente entre o telemóvel e o PC, na tua rede. As viagens não passam por nenhum servidor.</span><span lang="en">Directly between your phone and PC, on your own network. Your trips never go through a server.</span></p></div>
+<div><h3><span lang="pt">Vês antes de mudar</span><span lang="en">See it before it changes</span></h3><p><span lang="pt">A app mostra o que vai passar e só pergunta quando escreveste coisas diferentes no mesmo sítio. No fim, podes desfazer.</span><span lang="en">The app shows what will move, and only asks when you wrote different things in the same place. You can undo it afterwards.</span></p></div>
+<div><h3><span lang="pt">Países para levar</span><span lang="en">Countries to take along</span></h3><p><span lang="pt">Descarrega o mapa de um país, com estradas, rios, matas e localidades, e usa-o sem rede.</span><span lang="en">Download a country’s map, with roads, rivers, woods and towns, and use it offline.</span></p></div>
+</div></div></section>
+
+<style>
+#papel{border-top:1px solid var(--ink)}
+.folha{width:min(330px,74vw)}.folha img{width:100%;height:auto;display:block;border:1px solid var(--line)}
+.tira{margin-top:clamp(48px,7vw,88px)}.tira h3{font-size:clamp(28px,3.6vw,38px)}.tira p{margin:12px 0 26px}
+.des{background:var(--bg)}.des svg,.des img{display:block;width:100%;height:auto}.des .alta{display:none}
+:is([data-theme=dark]) .des svg{--t:#e08a5e}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .des svg{--t:#e08a5e}:root:not([data-theme=light]) #mon svg{--t:#86aedb}}:root[data-theme=dark] #mon svg{--t:#86aedb}
+@media(max-width:640px){.des .larga{display:none}.des .alta{display:block}}
+.des .vem{opacity:0;transition:opacity .5s var(--d)}.des .vai .vem,.des.vai .vem{opacity:1}
+.des .risca{transition:stroke-dashoffset .5s linear var(--d)}.des.vai .risca{stroke-dashoffset:0!important}
+</style>
+<section id="papel">
+<div class="w cab"><h2><span lang="pt">Feita para acabar no papel</span><span lang="en">Made to end up on paper</span></h2>
+<p><span lang="pt">Exporta o diário em PDF, o mapa como imagem na medida que quiseres e a tira do percurso para colar num caderno. Estas folhas saíram da app tal como as vês.</span><span lang="en">Export the journal as a PDF, the map as an image in the size you need, and a strip of the route to glue into a notebook. These pages came out of the app exactly as you see them.</span></p></div>
+<div class="rolo" tabindex="0" role="region" aria-label="Folhas do diário">
+<figure class="folha"><img src="img/folha-1.webp" width="794" height="1123" loading="lazy" alt="Capa do diário Toscana sem pressa, com o mapa da viagem"><figcaption><span lang="pt">A capa, com o mapa ou uma fotografia tua</span><span lang="en">The cover, with the map or one of your photos</span></figcaption></figure>
+<figure class="folha"><img src="img/folha-2.webp" width="794" height="1123" loading="lazy" alt="Folha do percurso, com o mapa e a lista dos dias"><figcaption><span lang="pt">O percurso inteiro e o que se andou</span><span lang="en">The whole route and the distance covered</span></figcaption></figure>
+<figure class="folha"><img src="img/folha-3.webp" width="794" height="1123" loading="lazy" alt="Folha com dois dias, os sítios, as horas e as notas"><figcaption><span lang="pt">Cada dia, com o que escreveste</span><span lang="en">Each day, with what you wrote</span></figcaption></figure>
+<figure class="folha"><img src="img/folha-4.webp" width="794" height="1123" loading="lazy" alt="Folha final, com a classificação, o melhor, o pior e os favoritos"><figcaption><span lang="pt">E no fim, como correu</span><span lang="en">And at the end, how it went</span></figcaption></figure>
+</div>
+<div class="w">
+<div class="tira"><h3><span lang="pt">A tira do percurso</span><span lang="en">The route strip</span></h3>
+<p><span lang="pt">Cidade a cidade, com o transporte e a distância. O círculo cresce com o que lá andaste a pé.</span><span lang="en">City by city, with the transport and the distance. The circle grows with how far you walked there.</span></p>
+<div class="des" id="per"><img class="larga" src="img/tira-larga.svg" width="716" height="360" alt="Tira da viagem à Toscana: Lisboa, Florença, San Gimignano, Monteriggioni, Siena, Pienza, Montepulciano, Pisa e Lisboa"><img class="alta" src="img/tira-alta.svg" width="472" height="539" alt="Tira da viagem à Toscana, ao alto"></div></div>
+<div class="tira"><h3><span lang="pt">E a dos monumentos</span><span lang="en">And one for the landmarks</span></h3>
+<p><span lang="pt">Os que visitaste, pela ordem em que os viste. O duplo círculo é Património Mundial.</span><span lang="en">The ones you visited, in the order you saw them. A double circle means World Heritage.</span></p>
+<div class="des" id="mon"><img class="larga" src="img/monumentos-larga.svg" width="786" height="258" alt="Tira com seis monumentos de Praga"><img class="alta" src="img/monumentos-alta.svg" width="464" height="467" alt="Tira com seis monumentos de Praga, ao alto"></div></div>
+</div>
+</section>
+
+<style>
+#teu{background:var(--mar)}
+.lin{display:grid;gap:0 48px}.lin>div{border-top:1px solid var(--ink);padding-block:20px 28px;display:grid;gap:8px;align-content:start}
+@media(min-width:800px){.lin{grid-template-columns:1fr 1fr}}
+</style>
+<section id="teu"><div class="w">
+<div class="cab"><h2><span lang="pt">As viagens são tuas e ficam contigo</span><span lang="en">Your trips are yours and stay with you</span></h2>
+<p><span lang="pt">Não há conta para criar nem servidor nosso. O que escreves e fotografas fica guardado nos teus aparelhos.</span><span lang="en">There is no account to create and no server of ours. What you write and photograph is kept on your own devices.</span></p></div>
+<div class="lin">
+<div><h3><span lang="pt">A internet só para mapas</span><span lang="en">Online only for maps</span></h3><p><span lang="pt">Serve para procurar moradas e para trazer as ruas do que estás a ver, por Wi-Fi. Os serviços de mapas recebem o que procuras e as zonas que abres. As fotografias e os textos não são enviados. Podes desligar as ruas automáticas.</span><span lang="en">It is used to look up addresses and to fetch the streets of what you are viewing, over Wi-Fi. The map services receive your searches and the areas you open. Photos and text are never sent. You can turn automatic streets off.</span></p></div>
+<div><h3><span lang="pt">Cópias de segurança tuas</span><span lang="en">Backups you control</span></h3><p><span lang="pt">Uma cópia automática numa pasta que escolhes, ou um ficheiro com tudo, fotografias incluídas, para mudares de telemóvel.</span><span lang="en">An automatic copy in a folder you choose, or one file with everything, photos included, for moving to a new phone.</span></p></div>
+<div><h3><span lang="pt">Entra e sai do Google Maps</span><span lang="en">In and out of Google Maps</span></h3><p><span lang="pt">Abre mapas em KML, KMZ, GPX, GeoJSON e CSV, e guarda os teus em formatos que outras apps leem. Sem ligar a conta Google.</span><span lang="en">Opens KML, KMZ, GPX, GeoJSON and CSV maps, and saves yours in formats other apps can read. No Google account involved.</span></p></div>
+<div><h3><span lang="pt">Património e monumentos</span><span lang="en">Heritage and landmarks</span></h3><p><span lang="pt">Enquanto planeias, sugere o que há por perto. Depois, marca no mapa do mundo os países e os sítios onde já estiveste.</span><span lang="en">While you plan, it suggests what is nearby. Afterwards, the world map shows the countries and places you have been to.</span></p></div>
+</div></div></section>
+
+<style>
+#instalar ol{list-style:none;margin:0;padding:0;counter-reset:p;display:grid;gap:28px 48px}
+#instalar li{border-top:1px solid var(--ink);padding-top:18px;display:grid;gap:8px;align-content:start}
+@media(min-width:800px){#instalar ol{grid-template-columns:repeat(3,1fr)}}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding-block:18px;font:23px/1.25 Titulo,Georgia,serif}details p{padding-bottom:22px}summary::marker{content:'+  ';color:var(--red)}details[open] summary::marker{content:'–  '}
+#perguntas{padding-top:0}
+footer{border-top:1px solid var(--ink);padding-block:32px 56px;font-size:16px}footer p{max-width:80ch}footer .w{display:grid;gap:14px}
+</style>
+<section id="instalar"><div class="w">
+<div class="cab"><h2><span lang="pt">Instalar</span><span lang="en">Install</span></h2><p style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center"><a class="bt" data-apk href="#instalar"><span lang="pt">Descarregar o APK</span><span lang="en">Download the APK</span></a><a class="lig" data-win href="#instalar"><span lang="pt">Instalador para Windows</span><span lang="en">Windows installer</span></a></p></div>
+<ol>
+<li><h3><span lang="pt">Descarrega</span><span lang="en">Download</span></h3><p><span lang="pt">Abre esta página no telemóvel, ou no PC, e escolhe a tua versão.</span><span lang="en">Open this page on your phone or PC and pick your version.</span></p></li>
+<li><h3><span lang="pt">Autoriza</span><span lang="en">Allow it</span></h3><p><span lang="pt">Como não vem da Play Store, o Android pede-te autorização para instalar. O Windows pode mostrar um aviso.</span><span lang="en">Because it does not come from the Play Store, Android asks for permission to install. Windows may show a warning.</span></p></li>
+<li><h3><span lang="pt">Começa uma viagem</span><span lang="en">Start a trip</span></h3><p><span lang="pt">Do zero, de fotografias ou de um mapa que já tenhas.</span><span lang="en">From scratch, from photos, or from a map you already have.</span></p></li>
+</ol></div></section>
+<section id="perguntas"><div class="w">
+<h2 style="margin-bottom:28px"><span lang="pt">Perguntas</span><span lang="en">Questions</span></h2>
+<details><summary><span lang="pt">Funciona mesmo sem internet?</span><span lang="en">Does it really work offline?</span></summary><p><span lang="pt">Sim. O mapa do mundo, as cidades, as estradas principais e os monumentos vêm com a app. As ruas precisam de rede para vir, mas podes guardar as de uma cidade ou o mapa de um país antes de partires.</span><span lang="en">Yes. The world map, cities, main roads and landmarks come with the app. Streets need a connection to arrive, but you can save a city’s streets or a whole country’s map before you leave.</span></p></details>
+<details><summary><span lang="pt">Porque é que o Windows me avisa?</span><span lang="en">Why does Windows warn me?</span></summary><p><span lang="pt">O instalador não tem um certificado pago, por isso o Windows pode mostrar «O Windows protegeu o seu PC». Carrega em «Mais informações» e depois em «Executar mesmo assim», se o descarregaste desta página. O código é público, para quem o quiser ver.</span><span lang="en">The installer has no paid certificate, so Windows may show “Windows protected your PC”. If you downloaded it from this page, choose “More info” and then “Run anyway”. The code is public for anyone who wants to look.</span></p></details>
+<details><summary><span lang="pt">Como passo as viagens do telemóvel para o PC?</span><span lang="en">How do I move trips from my phone to my PC?</span></summary><p><span lang="pt">Abre a app nos dois, na mesma rede Wi-Fi, e escolhe Sincronizar no menu. Na primeira vez, escreves no PC o código que aparece no telemóvel.</span><span lang="en">Open the app on both, on the same Wi-Fi network, and choose Sincronizar in the menu. The first time, type on the PC the code shown on the phone.</span></p></details>
+<details><summary><span lang="pt">Como atualizo?</span><span lang="en">How do I update?</span></summary><p><span lang="pt">Descarrega a versão nova e instala por cima. As viagens ficam onde estão.</span><span lang="en">Download the new version and install it over the old one. Your trips stay where they are.</span></p></details>
+<details><summary><span lang="pt">Há para iPhone ou Mac?</span><span lang="en">Is there an iPhone or Mac version?</span></summary><p><span lang="pt">Por agora, só Android e Windows.</span><span lang="en">Android and Windows only, for now.</span></p></details>
+<details><summary><span lang="pt">Encontrei um problema. E agora?</span><span lang="en">I found a problem. What now?</span></summary><p><span lang="pt">Conta-me no <a data-erros href="#perguntas">GitHub</a>, com o modelo do telemóvel ou a versão do Windows, e o que estavas a fazer.</span><span lang="en">Tell me on <a data-erros href="#perguntas">GitHub</a>, with your phone model or Windows version, and what you were doing.</span></p></details>
+</div></section>
+<style>
+#cafe{border-top:1px solid var(--ink);padding-block:clamp(44px,6vw,72px)}
+#cafe .w{display:flex;flex-wrap:wrap;gap:22px 48px;align-items:center;justify-content:space-between}#cafe h2{font-size:clamp(28px,3.6vw,38px);margin-bottom:10px}
+.fino{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border:1px solid var(--ink);text-decoration:none;font-size:19px}.fino:hover{background:var(--ink);color:var(--bg)}
+</style>
+<section id="cafe"><div class="w"><div><h2><span lang="pt">A Pinstalgia é gratuita</span><span lang="en">Pinstalgia is free</span></h2><p><span lang="pt">Se te fez companhia numa viagem, podes pagar-me um café.</span><span lang="en">If it kept you company on a trip, you can buy me a coffee.</span></p></div><a class="fino" href="https://ko-fi.com/rmmr111" rel="noopener"><span lang="pt">Apoiar no Ko-fi</span><span lang="en">Support on Ko-fi</span></a></div></section>
+<footer><div class="w">
+<p><span lang="pt">Mapas: Natural Earth. Ruas e moradas: © contribuidores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, ODbL. Localidades: GeoNames, CC BY 4.0. Monumentos: Wikidata, CC0. Letra: Newsreader, OFL. A lista completa está na app.</span><span lang="en">Maps: Natural Earth. Streets and addresses: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL. Places: GeoNames, CC BY 4.0. Landmarks: Wikidata, CC0. Type: Newsreader, OFL. The full list is in the app.</span></p>
+<p><span lang="pt">O código é público, com a licença GPL 3.</span><span lang="en">The code is public, under the GPL 3 licence.</span> <a data-codigo href="#instalar"><span lang="pt">Ver no GitHub</span><span lang="en">See it on GitHub</span></a>. <a data-todas href="#instalar"><span lang="pt">Todas as versões</span><span lang="en">All versions</span></a></p>
+</div></footer>
+<script>
+{
+// O sítio no GitHub. Muda só esta linha se o repositório tiver outro nome.
+const REPO='https://github.com/rmmr111/pinstalgia';
+const $$=(s,e=document)=>[...e.querySelectorAll(s)];
+$$('[data-apk]').forEach(a=>a.href=REPO+'/releases/latest/download/Pinstalgia.apk');
+$$('[data-win]').forEach(a=>a.href=REPO+'/releases/latest/download/Pinstalgia_Setup.exe');
+$$('[data-codigo]').forEach(a=>a.href=REPO);
+$$('[data-erros]').forEach(a=>a.href=REPO+'/issues');
+$$('[data-todas]').forEach(a=>a.href=REPO+'/releases');
+
+// Capturas: img/ecra-NOME-claro.webp e img/ecra-NOME-escuro.webp
+const ECRAS=[
+ {f:'lista',pt:['Todas as viagens','Cada uma com o seu mapa, com quem foste e como correu.'],en:['Every trip','Each with its map, who you went with and how it went.']},
+ {f:'mapa',pt:['O mapa da viagem','Os pontos ligados pelo caminho, de carro, comboio ou a pé.'],en:['The trip map','Stops joined by the way you went: by car, train or on foot.']},
+ {f:'diario',pt:['O diário','Uma nota por sítio ou por dia, se te apetecer.'],en:['The journal','A note per place or per day, if you feel like it.']},
+ {f:'plano',pt:['O plano','Horas, alojamento e sugestões do que há por perto.'],en:['The plan','Times, places to stay and ideas for what is nearby.']},
+ {f:'mundo',pt:['O mundo','Os países onde estiveste e os que já planeaste.'],en:['The world','Countries you have been to and the ones you are planning.']},
+];
+document.getElementById('ecras').innerHTML=ECRAS.map(e=>`<figure><div class="ecra">${['claro','escuro'].map(t=>`<img class="${t.slice(0,3)}" src="img/ecra-${e.f}-${t}.webp" width="780" height="1688" loading="lazy" alt="${e.pt[0]}">`).join('')}</div><figcaption><span lang="pt"><b>${e.pt[0]}</b>${e.pt[1]}</span><span lang="en"><b>${e.en[0]}</b>${e.en[1]}</span></figcaption></figure>`).join('');
+
+// Língua: a do telemóvel, até a pessoa escolher.
+const bt=document.getElementById('lingua');
+const poe=l=>{document.documentElement.dataset.l=l;document.documentElement.lang=l==='pt'?'pt-PT':'en';bt.textContent=l==='pt'?'EN':'PT';bt.setAttribute('aria-label',l==='pt'?'Read in English':'Ler em português')};
+let l0=(navigator.language||'pt').startsWith('pt')?'pt':'en';
+try{l0=localStorage.lingua||l0}catch{}
+poe(l0);
+bt.onclick=()=>{const l=document.documentElement.dataset.l==='pt'?'en':'pt';poe(l);try{localStorage.lingua=l}catch{}};
+
+// As tiras desenham-se quando chegam ao ecrã. Se algo falhar, fica a imagem.
+const calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const anima=async im=>{
+ const svg=new DOMParser().parseFromString(await (await fetch(im.src)).text(),'image/svg+xml').documentElement;
+ if(svg.nodeName!=='svg')return;
+ svg.setAttribute('class',im.className);svg.setAttribute('role','img');svg.setAttribute('aria-label',im.alt);
+ im.replaceWith(svg);
+ const caixa=svg.parentElement;
+ if(calma||!svg.getBoundingClientRect().width)return;
+ const b0=svg.getBoundingClientRect(),meio=e=>{const b=e.getBoundingClientRect();return[(b.x+b.width/2-b0.x)/b0.width*svg.viewBox.baseVal.width,(b.y+b.height/2-b0.y)/b0.width*svg.viewBox.baseVal.width]};
+ const mon=caixa.id==='mon',grosso=e=>+e.getAttribute('stroke-width');
+ const riscas=$$('path',svg).filter(e=>!e.closest('defs')&&(mon?grosso(e)===1.6&&e.getTotalLength()>200:grosso(e)===2.4||e.hasAttribute('stroke-dasharray')));
+ const pts=[];
+ riscas.forEach((e,i)=>{const n=e.getTotalLength(),r=e.getScreenCTM(),q=k=>{const p=e.getPointAtLength(n*k).matrixTransform(r);return[(p.x-b0.x)/b0.width*svg.viewBox.baseVal.width,(p.y-b0.y)/b0.width*svg.viewBox.baseVal.width]};
+  const passos=mon?12:4;for(let k=0;k<=passos;k++)pts.push([...q(k/passos),mon?k/passos*3:(i+k/passos)*.42]);
+  if(e.hasAttribute('stroke-dasharray')){e.classList.add('vem');e.style.setProperty('--d',i*.42+'s')}
+  else{e.classList.add('risca');e.style.strokeDasharray=n;e.style.strokeDashoffset=n;e.style.setProperty('--d',i*.42+'s');if(mon)e.style.transitionDuration='3s'}});
+ $$('use,path',svg).forEach(e=>{if(e.closest('defs')||riscas.includes(e))return;const[x,y]=meio(e);if(y<72||e.getBoundingClientRect().width>b0.width*.8)return;
+  let d=9,m=1e9;for(const[a,b,t]of pts){const k=Math.hypot(a-x,(b-y)*1.2);if(k<m){m=k;d=t}}
+  e.classList.add('vem');e.style.setProperty('--d',d.toFixed(2)+'s')});
+ const io=new IntersectionObserver(v=>{if(v.some(q=>q.isIntersecting)){caixa.classList.add('vai');io.disconnect()}},{threshold:.35});io.observe(svg);
+};
+$$('.des img').forEach(im=>anima(im).catch(()=>{}));
+}
+</script>
+</body>
+</html>

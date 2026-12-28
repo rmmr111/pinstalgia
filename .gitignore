@@ -1,0 +1,26 @@
+# Chaves e palavras-passe: nunca se publicam.
+*.jks
+*.keystore
+key.properties
+
+# O que se gera
+.dart_tool/
+build/
+publicar/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+*.iml
+.idea/
+.vscode/
+.DS_Store
+*.log
+**/android/.gradle/
+**/android/local.properties
+**/android/.kotlin/
+**/android/app/debug
+**/android/app/profile
+**/android/app/release
+**/android/captures/
+**/windows/flutter/ephemeral/
+GeneratedPluginRegistrant.java
