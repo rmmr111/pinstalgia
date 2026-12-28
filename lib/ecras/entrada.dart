@@ -239,6 +239,7 @@ class _EntradaState extends State<Entrada> {
         (Tracos.percurso, Aparelho.pc ? 'Sincronizar com o telemóvel' : 'Sincronizar com o PC', () => abrirEcra<void>(context, const EcraSincronizar()), false),
         (Tracos.caixa, 'Cópias e ficheiros', () => folhaDeCopia(context, [...todas], abrir: true), false),
         (Tracos.sobre, 'Créditos e licenças', () => _creditos(context), false),
+        (Tracos.cafe, 'Apoiar a Pinstalgia', () => _abre(context, 'https://ko-fi.com/rmmr111'), false),
       ]);
 
   void _aspeto(BuildContext context) => abrirFolha<void>(context, 'Aspeto', (_) => Builder(builder: (c) {
@@ -302,7 +303,6 @@ class _EntradaState extends State<Entrada> {
             const SizedBox(height: 10),
             Text('A Pinstalgia é gratuita e o código é público, com a licença GPL 3.', style: c.nota),
             Wrap(spacing: 24, children: [
-              Ligacao('Apoiar no Ko-fi', () => _abre(c, 'https://ko-fi.com/rmmr111')),
               Ligacao('Ver o código', () => _abre(c, 'https://github.com/rmmr111/pinstalgia')),
               Ligacao('Ler as licenças dos ícones', () => _licencas(c)),
             ]),

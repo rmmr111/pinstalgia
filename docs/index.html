@@ -46,7 +46,7 @@ nav a{text-decoration:none;padding-block:10px}nav a:hover{text-decoration:underl
 :root[data-theme=dark] .cla{display:none!important}:root[data-theme=dark] .esc{display:block}
 .mapa img{display:block;width:100%;height:auto}.mapa .cla,.mapa .esc{width:100%}
 .legenda{font-size:15px;padding-block:12px}
-@media(min-width:901px){#topo{height:min(96vh,56vw);min-height:600px}.mapa{position:absolute;inset:82px 0 0}.mapa::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--mar) 34%,transparent 40%)}.mapa img{height:100%;object-fit:cover;object-position:100% 50%}#frase{margin-block:auto}#frase>div{max-width:43%}}
+@media(min-width:901px){#topo{min-height:max(600px,min(96vh,56vw))}.mapa{position:absolute;inset:82px 0 0}.mapa::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--mar) 34%,transparent 40%)}.mapa picture{height:100%}.mapa img{height:100%;object-fit:cover;object-position:100% 50%}#frase{margin-block:auto}#frase>div{max-width:43%}}
 @media(max-width:640px){nav .sec{display:none}.legenda{padding-inline:20px}}
 </style>
 <header id="topo">
