@@ -94,6 +94,10 @@ class Aparelho {
   static Future<String?> guardar(File f, String nome, String tipo) =>
       _canal.invokeMethod<String>('guardar', {'caminho': f.path, 'nome': nome, 'tipo': tipo});
 
+  /// Manda um ficheiro por outra app, com umas palavras a acompanhar. No PC não há esta folha.
+  static Future<bool> partilhar(File f, String nome, String tipo, String texto) async =>
+      await _canal.invokeMethod<bool>('partilhar', {'caminho': f.path, 'nome': nome, 'tipo': tipo, 'texto': texto}) ?? false;
+
   /// Pergunta por uma pasta e guarda lá tudo. Devolve quantos ficaram guardados, ou nulo se a pessoa desistir.
   static Future<int?> guardarVarios(List<(File, String)> l, String tipo) => _canal.invokeMethod<int>(
       'guardar_varios', {'caminhos': [for (final (f, _) in l) f.path], 'nomes': [for (final (_, n) in l) n], 'tipo': tipo});

@@ -29,6 +29,7 @@ class Mancha {
 /// Nome de um rio, serra, mar, lago ou ilha, com as aproximações em que faz sentido.
 class NomeNoMapa {
   NomeNoMapa(this.tipo, this.nome, this.x, double lat, this.angulo, this.de, this.ate) : y = vert(lat);
+  NomeNoMapa.pronto(this.tipo, this.nome, this.x, this.y, this.angulo, this.de, this.ate);
 
   /// r rio, s serra, m mar, l lago, i ilha.
   final String tipo, nome;

@@ -11,40 +11,71 @@ import 'dados/copia_automatica.dart';
 import 'dados/especie.dart';
 import 'dados/lar.dart';
 import 'dados/loja.dart';
+import 'dados/pasta_no_disco.dart' show nomeDoCaminho;
 import 'ecras/sincronizar.dart';
 import 'ecras/entrada.dart';
 import 'mapa/cartografia.dart';
 import 'mapa/chao.dart';
 import 'mapa/cidades.dart';
 import 'ui/aparelho.dart';
+import 'ui/arranque.dart';
 import 'ui/casa.dart';
 import 'ui/estilo.dart';
 import 'ui/palco.dart';
+import 'ui/pc/abrir_com.dart';
 import 'ui/pc/janelas.dart';
 
-Future<void> main() async {
+Future<void> main([List<String> args = const []]) async {
+  final relogio = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
+  final temporaria = await getTemporaryDirectory();
+  if (Aparelho.pc) await _duploClique(AbrirCom(temporaria), AbrirCom.doArranque(args));
   // No Android esta pasta é só da app. No Windows são os Documentos da pessoa, e as viagens ficam numa pasta própria.
   final documentos = await getApplicationDocumentsDirectory();
   final pasta = Aparelho.pc ? await Directory('${documentos.path}/Pinstalgia').create(recursive: true) : documentos;
   final cidades = Cidades(Directory('${pasta.path}/mapas'));
-  final temporaria = await getTemporaryDirectory();
   final chao = Chao(Directory('${pasta.path}/mapas/chao'), Directory('${temporaria.path}/pinstalgia_mapas'), cidades);
   final armazem = Armazem(pasta), cartas = Cartografia(cidades, chao);
-  await armazem.abrir();
-  await cidades.abrir();
-  await chao.abrir();
-  debugPrint('[PINSTALGIA_ABRIR] viagens=${armazem.viagens.length} estragados=${armazem.estragados}');
+  await Future.wait([armazem.abrir(), cidades.abrir(), chao.abrir(esperar: false)]);
+  debugPrint('[PINSTALGIA_ABRIR] viagens=${armazem.viagens.length} estragados=${armazem.estragados} em ${relogio.elapsedMilliseconds} ms');
   CopiaAutomatica.eu = CopiaAutomatica(armazem, pasta, Aparelho.pastaDaCopia, (n) => File('${temporaria.path}/$n'), retratos: GaleriaDoAndroid.deFicheiros);
-  runApp(App(armazem, cartas, File('${pasta.path}/definicoes.json')));
+  cartas.listas = Directory('${temporaria.path}/pinstalgia_listas');
+  runApp(App(armazem, cartas, File('${pasta.path}/definicoes.json'), arranque: true));
   if (Aparelho.pc) Janelas.titulo('Pinstalgia').catchError((Object e) => debugPrint('[PINSTALGIA_JANELA] $e'));
-  cartas.abrir().catchError((Object e, StackTrace s) {
+  WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) => debugPrint('[PINSTALGIA_ABRIR] janela ${relogio.elapsedMilliseconds} ms'));
+  cartas.abrir(aoMesmoTempo: Aparelho.pc).catchError((Object e, StackTrace s) {
     debugPrint('[PINSTALGIA_MAPA] ERRO $e\n$s');
   });
 }
 
+/// Um ficheiro aberto com duplo clique vai para a app que já está aberta. Se ela não responder, abre-se aqui.
+Future<void> _duploClique(AbrirCom abrir, File? f) async {
+  void chegou(File f, String nome) => Aparelho.recebido.value = Recebido(nome, f);
+  final primeira = await abrir.souAPrimeira();
+  debugPrint('[PINSTALGIA_ABRIR] primeira=$primeira ficheiro=${f != null}');
+  if (f != null) {
+    try {
+      final entregue = await abrir.entregar(f);
+      if (primeira) {
+        // Está na própria pasta: apanha-se a seguir.
+      } else if (await abrir.foiRecebido(entregue)) {
+        await Janelas.trazer('Pinstalgia');
+        exit(0);
+      } else {
+        chegou(await f.copy((await Aparelho.temporario('aberto_${DateTime.now().microsecondsSinceEpoch}')).path), nomeDoCaminho(f.path));
+      }
+    } catch (e) {
+      debugPrint('[PINSTALGIA_ABRIR] duplo clique: $e');
+    }
+  }
+  abrir.esperar(chegou);
+}
+
 class App extends StatefulWidget {
-  const App(this.armazem, this.cartas, this.definicoes, {super.key});
+  const App(this.armazem, this.cartas, this.definicoes, {super.key, this.arranque = false});
+
+  /// Mostrar o logótipo enquanto o mapa abre.
+  final bool arranque;
   final Armazem armazem;
   final Cartografia cartas;
   final File definicoes;
@@ -59,6 +90,18 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   /// Com que casa e com que mapa as viagens foram vistas.
   (Object?, Object?)? _vistas;
 
+  /// Quanto já abriu, para o logótipo.
+  final _quanto = ValueNotifier(0.0);
+  late final bool _primeira = widget.arranque && !widget.cartas.temListas;
+  bool _preparadas = false;
+
+  /// No computador espera-se pelo mapa todo. No telemóvel, que abre logo, chega o mapa do mundo, a não ser que as listas ainda se estejam a fazer.
+  void _verQuanto() {
+    final c = widget.cartas, tudo = Aparelho.pc || _primeira;
+    final l = [c.base != null, if (tudo) ...[c.terreno != null, c.lugares != null, _preparadas]];
+    _quanto.value = l.where((b) => b).length / l.length;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -71,6 +114,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     }
     widget.armazem.aoPreparar = (v) => marcarCasa(v, _d.lar, widget.cartas.lugares);
     widget.cartas.chao?.pode = () async => _d.ruasDaNet && (_d.dadosMoveis || await Aparelho.redeLivre());
+    if (widget.arranque) widget.cartas.addListener(_verQuanto);
     widget.cartas.addListener(_verCasas);
     _verCasas();
     WidgetsBinding.instance.addObserver(this);
@@ -94,7 +138,18 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void _verCasas() {
     final agora = (_d.lar, widget.cartas.lugares);
     if (_vistas == agora) return;
+    // Quando chegam as localidades há muito para reconhecer pela primeira vez.
+    final chegaram = _vistas != null && _vistas!.$2 == null && agora.$2 != null;
     _vistas = agora;
+    if (chegaram) {
+      widget.armazem.prepararAosPoucos().then((bem) {
+        if (!mounted) return;
+        _preparadas = true;
+        if (widget.arranque) _verQuanto();
+        if (bem) _aquecer();
+      });
+      return;
+    }
     widget.armazem.prepararTodas();
     _aquecer();
   }
@@ -117,6 +172,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     widget.cartas.removeListener(_verCasas);
+    widget.cartas.removeListener(_verQuanto);
+    _quanto.dispose();
     super.dispose();
   }
 
@@ -148,8 +205,12 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           supportedLocales: const [Locale('pt', 'PT')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           // Com a folga repartida por cima e por baixo, as letras ficam ao meio de botões e selos.
-          builder: (_, w) => DefaultTextHeightBehavior(
-              textHeightBehavior: const TextHeightBehavior(leadingDistribution: TextLeadingDistribution.even), child: Aparelho.pc ? Moldura(child: w!) : w!),
+          builder: (_, w) {
+            final app = Aparelho.pc ? Moldura(child: w!) : w!;
+            return DefaultTextHeightBehavior(
+                textHeightBehavior: const TextHeightBehavior(leadingDistribution: TextLeadingDistribution.even),
+                child: widget.arranque ? Arranque(quanto: _quanto, primeira: _primeira, limite: Duration(seconds: _primeira ? 15 : 6), child: app) : app);
+          },
           navigatorObservers: [if (Aparelho.pc) Moldura.vigia],
           home: const Entrada(),
         ),

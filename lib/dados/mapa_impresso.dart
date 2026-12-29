@@ -106,7 +106,7 @@ class MapaImpresso {
       Transporte.comboio || Transporte.funicular => (2.2, const <double>[]),
       Transporte.pe => (2.0, const [.1, 3.8]),
       Transporte.aviao => (1.1, const [4.0, 3.4]),
-      Transporte.carro => (1.8, const <double>[]),
+      Transporte.carro || Transporte.autocarro => (1.8, const <double>[]),
       Transporte.barco || Transporte.cruzeiro => (1.4, const [7.0, 2.6, 1.0, 2.6]),
     };
     if (tr.isEmpty || forca > 1) p.traco([o], cores.terra, (gr * forca + 1.8) * esc);

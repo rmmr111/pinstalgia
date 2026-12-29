@@ -3,6 +3,8 @@ package pt.ricardo.pinstalgia
 import android.net.ConnectivityManager
 import android.Manifest
 import android.app.Activity
+import android.content.ClipData
+import android.content.ComponentName
 import android.content.ContentUris
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -60,6 +62,27 @@ class MainActivity : FlutterActivity() {
                     i.type = chamada.argument<String>("tipo") ?: "application/octet-stream"
                     i.putExtra(Intent.EXTRA_TITLE, chamada.argument<String>("nome") ?: "ficheiro")
                     escolher(i, GUARDAR, resposta)
+                }
+                "partilhar" -> {
+                    try {
+                        val f = File(chamada.argument<String>("caminho") ?: "")
+                        val u = Entrega.endereco(this, f)
+                        val i = Intent(Intent.ACTION_SEND)
+                        i.type = chamada.argument<String>("tipo") ?: "application/octet-stream"
+                        i.putExtra(Intent.EXTRA_STREAM, u)
+                        i.putExtra(Intent.EXTRA_TEXT, chamada.argument<String>("texto") ?: "")
+                        i.putExtra(Intent.EXTRA_SUBJECT, chamada.argument<String>("nome") ?: "")
+                        i.clipData = ClipData.newRawUri(chamada.argument<String>("nome") ?: "", u)
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        val folha = Intent.createChooser(i, null)
+                        // Mandar para a própria app não serve de nada.
+                        folha.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(this, MainActivity::class.java)))
+                        folha.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        startActivity(folha)
+                        resposta.success(true)
+                    } catch (e: Exception) {
+                        resposta.error("falhou", e.toString(), null)
+                    }
                 }
                 "guardar_varios" -> {
                     varios = (chamada.argument<List<String>>("caminhos") ?: listOf()).zip(chamada.argument<List<String>>("nomes") ?: listOf())

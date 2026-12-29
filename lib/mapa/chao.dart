@@ -107,7 +107,12 @@ class Chao extends ChangeNotifier {
     return (a, b);
   }
 
-  Future<void> abrir() async {
+  /// Ainda a ver o que está guardado. Até lá não se pede nada à internet, para não trazer o que já cá está.
+  bool _aAbrir = false;
+
+  /// Com muita coisa guardada, ver ficheiro a ficheiro demora, sobretudo no Windows. Sem [esperar], a app abre logo e isso fica para depois.
+  Future<void> abrir({bool esperar = true}) async {
+    _aAbrir = true;
     try {
       await _dosPaises.create(recursive: true);
       await _doVisto.create(recursive: true);
@@ -120,6 +125,20 @@ class Chao extends ChangeNotifier {
           _percursos['${e.key}'] = [for (var i = 0; i + 1 < n.length; i += 2) Coord(n[i].toDouble(), n[i + 1].toDouble())];
         }
       }
+    } catch (e) {
+      debugPrint('[PINSTALGIA_CHAO] abrir: $e');
+    }
+    final resto = _veOGuardado();
+    if (esperar) {
+      await resto;
+    } else {
+      unawaited(resto);
+    }
+  }
+
+  Future<void> _veOGuardado() async {
+    final s = Stopwatch()..start();
+    try {
       final (a, b) = await compute(_lista, (_dosPaises.path, _doVisto.path));
       for (final n in a) {
         if (_partes(n) case [final x, final y]) _fixos.add((x, y));
@@ -130,10 +149,15 @@ class Chao extends ChangeNotifier {
           _ocupado += t;
         }
       }
+      debugPrint('[PINSTALGIA_CHAO] guardados ${a.length + b.length} em ${s.elapsedMilliseconds} ms');
     } catch (e) {
-      debugPrint('[PINSTALGIA_CHAO] abrir: $e');
+      debugPrint('[PINSTALGIA_CHAO] guardados: $e');
     }
-    if (!_fechado) notifyListeners();
+    _aAbrir = false;
+    if (_fechado) return;
+    notifyListeners();
+    if (_fixos.isNotEmpty || _vistos.isNotEmpty) estradas.value++;
+    _anda();
   }
 
   /// Um nome que não é o de um quadro, como o de um ficheiro que ficou a meio, dá uma lista vazia.
@@ -276,7 +300,7 @@ class Chao extends ChangeNotifier {
   bool get ocupadoAgora => _aVir.isNotEmpty || _aAliviar;
 
   void _anda() {
-    if (_fechado) return;
+    if (_fechado || _aAbrir) return;
     if (!_aLer) unawaited(_abre());
     unawaited(_traz());
   }

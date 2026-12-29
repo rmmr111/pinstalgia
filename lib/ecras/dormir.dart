@@ -108,7 +108,27 @@ class _FolhaAlojamentoState extends State<_FolhaAlojamento> {
   late final _nome = TextEditingController(text: widget.a?.nome), _morada = TextEditingController(text: widget.a?.morada);
   late final _nota = TextEditingController(text: widget.a?.nota);
   late Coord? _c = widget.a?.coord;
-  late bool _bordo = widget.a?.bordo ?? false;
+  late Transporte? _meio = widget.a?.meio;
+  bool get _bordo => _meio != null;
+
+  /// O que se diz quando não se escreve nome.
+  static String _semNome(Transporte? m) => switch (m) {
+        null => 'Alojamento',
+        Transporte.comboio => 'Comboio noturno',
+        Transporte.aviao => 'Voo da noite',
+        Transporte.autocarro => 'Autocarro noturno',
+        _ => 'A bordo',
+      };
+
+  void _muda(Transporte? m) => setState(() {
+        // Num comboio ou num voo é uma noite. Num hotel ou num navio podem ser várias.
+        if (widget.a == null) {
+          _noites
+            ..clear()
+            ..addAll(m == null || m.noMar ? _porMarcar() : _porMarcar().take(1));
+        }
+        _meio = m;
+      });
   late final Set<int> _noites = widget.a == null ? _porMarcar() : {...widget.a!.noites};
 
   /// As noites livres. A partir de uma, só as seguidas.
@@ -158,16 +178,27 @@ class _FolhaAlojamentoState extends State<_FolhaAlojamento> {
     final a = Casa.de(context).armazem, viva = a.viagem(widget.v.id);
     final c = _c ?? (_bordo ? viva?.paragens.firstOrNull?.coord ?? viva?.centro ?? const Coord(0, 0) : null);
     if (c == null || viva == null) return;
-    final nome = _nome.text.trim().isEmpty ? (_bordo ? 'A bordo' : 'Alojamento') : _nome.text.trim();
+    final nome = _nome.text.trim().isEmpty ? _semNome(_meio) : _nome.text.trim();
     final anular = a.mudar(viva, () {
       final x = viva.alojamentos.where((x) => x.id == widget.a?.id).firstOrNull ?? Alojamento(nome, c);
       x
         ..nome = nome
         ..morada = _morada.text.trim()
         ..nota = _nota.text.trim()
-        ..bordo = _bordo
+        ..meio = _meio
         ..coord = c;
       viva.dormirEm(x, _noites);
+      // A bordo, no dia seguinte chega-se no que se dormiu.
+      if (_bordo && _meio != widget.a?.meio) {
+        for (final n in _noites) {
+          if (n + 1 < viva.dias.length) {
+            viva.dias[n + 1]
+              ..ida = null
+              ..semPassagem = false
+              ..semVolta = false;
+          }
+        }
+      }
     });
     Navigator.pop(context);
     if (widget.fora.mounted) avisar(widget.fora, 'Alojamento guardado', anular: anular);
@@ -185,14 +216,19 @@ class _FolhaAlojamentoState extends State<_FolhaAlojamento> {
   Widget build(BuildContext context) {
     final v = widget.v, t = context.tons, l = Casa.de(context).cartas.lugares, c = _c;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      CheckboxListTile(
-        value: _bordo,
-        onChanged: (b) => setState(() => _bordo = b ?? false),
-        contentPadding: EdgeInsets.zero,
-        checkboxShape: const RoundedRectangleBorder(),
-        title: Text('Dorme-se a bordo de um navio', style: context.nome),
-        subtitle: _bordo ? Text('Os portos seguidos ficam ligados pela água', style: context.nota.copyWith(fontSize: 15)) : null,
-      ),
+      _OndeSeDorme(_meio, _muda),
+      if (_meio case final m?)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(
+              switch (m) {
+                Transporte.comboio => 'Liga o último sítio deste dia ao primeiro do dia seguinte, pela linha do comboio',
+                Transporte.aviao => 'Liga o último sítio deste dia ao primeiro do dia seguinte, pelo ar',
+                Transporte.autocarro => 'Liga o último sítio deste dia ao primeiro do dia seguinte, pela estrada',
+                _ => 'Os portos seguidos ficam ligados pela água',
+              },
+              style: context.nota.copyWith(fontSize: 15)),
+        ),
       if (widget.a == null && !_bordo)
         Procura('Procurar', _achou,
             rede: true, perto: _perto.firstOrNull ?? v.paragens.firstOrNull?.coord ?? v.centro, texto: widget.procurar, dica: 'Nome do hotel ou morada'),
@@ -208,7 +244,7 @@ class _FolhaAlojamentoState extends State<_FolhaAlojamento> {
         if (!Aparelho.pc) Ligacao('Estou aqui', _aqui, icone: Tracos.mira),
       ]),
       const SizedBox(height: 14),
-      Campo('Nome', _nome, dica: _bordo ? 'Nome do navio' : 'Por exemplo, Casa da Ana'),
+      Campo('Nome', _nome, dica: _meio == Transporte.cruzeiro ? 'Nome do navio' : _bordo ? _semNome(_meio) : 'Por exemplo, Casa da Ana'),
       if (!_bordo) Campo('Morada', _morada, dica: 'Opcional'),
       if (!v.semDatas) ...[
         Row(children: [
@@ -241,7 +277,7 @@ class _FolhaAlojamentoState extends State<_FolhaAlojamento> {
         ]),
         const SizedBox(height: 18),
       ],
-      Campo('Nota', _nota, dica: 'Hora de entrada, código da porta'),
+      Campo('Nota', _nota, dica: _bordo ? 'Hora de partida, lugar' : 'Hora de entrada, código da porta'),
       Row(children: [
         if (widget.a != null) ...[Expanded(child: Botao('Apagar', _apagar, perigo: true)), const SizedBox(width: 12)],
         Expanded(child: Botao('Guardar', c == null && !_bordo ? null : _guardar, cheio: true)),
@@ -319,4 +355,33 @@ class SeccaoPorLocalizar extends StatelessWidget {
     if (viva == null || y == null) return;
     avisar(context, '${x.nome} no mapa', anular: a.mudar(viva, () => localizar(viva, y, r.coord)));
   }
+}
+
+/// Em terra ou a andar. Palavras, com a escolhida sublinhada.
+class _OndeSeDorme extends StatelessWidget {
+  const _OndeSeDorme(this.meio, this.aoMudar);
+  final Transporte? meio;
+  final ValueChanged<Transporte?> aoMudar;
+
+  @override
+  Widget build(BuildContext context) => Wrap(spacing: 13, children: [
+        for (final (m, s) in const [(null, 'Em terra'), (Transporte.cruzeiro, 'Navio'), (Transporte.comboio, 'Comboio'), (Transporte.aviao, 'Avião'), (Transporte.autocarro, 'Autocarro')])
+          Semantics(
+            button: true,
+            selected: m == meio,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: m == meio ? null : () => aoMudar(m),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 44),
+                padding: const EdgeInsets.only(top: 9, bottom: 7),
+                child: Container(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 1.6, color: m == meio ? context.tons.destaque : Colors.transparent))),
+                  child: Text(s, style: m == meio ? context.nome.copyWith(fontSize: 16) : context.nota.copyWith(fontSize: 16)),
+                ),
+              ),
+            ),
+          ),
+      ]);
 }

@@ -16,8 +16,26 @@ class Armazem extends ChangeNotifier {
 
   /// Volta a preparar todas, quando muda a casa ou o mapa acaba de abrir.
   void prepararTodas() {
+    _vez++;
     if (aoPreparar case final f?) viagens.forEach(f);
     notifyListeners();
+  }
+
+  int _vez = 0;
+
+  /// O mesmo, uma viagem de cada vez e com folgas, para o ecrã não prender com muitas viagens. Diz se chegou ao fim.
+  Future<bool> prepararAosPoucos() async {
+    final vez = ++_vez, s = Stopwatch()..start();
+    for (final v in [...viagens]) {
+      if (vez != _vez) return false;
+      aoPreparar?.call(v);
+      if (s.elapsedMilliseconds < 6) continue;
+      await Future<void>.delayed(Duration.zero);
+      s.reset();
+    }
+    if (vez != _vez) return false;
+    notifyListeners();
+    return true;
   }
 
   /// Património Mundial: verdadeiro se já lá esteve, falso se respondeu que não.

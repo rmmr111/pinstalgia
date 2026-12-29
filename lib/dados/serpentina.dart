@@ -60,11 +60,11 @@ List<Estacao> estacoesDe(Viagem v, List<List<Troco>> trocos, Lugares? l, {List<(
   for (final (i, d) in v.dias.indexed) {
     final (ida, volta) = i < voltas.length ? voltas[i] : (null, null);
     if (e.isNotEmpty && d.paragens.isNotEmpty && terra[d.paragens.first] != e.last.nome) {
-      // De um dia para o outro, vai-se do alojamento ou, num cruzeiro, com o navio.
-      if (v.dormida(i - 1)?.bordo ?? false) {
+      // De um dia para o outro, vai-se do alojamento, da cidade anterior ou, dormindo a bordo, no que se dormiu.
+      if (v.dormida(i - 1)?.meio case final meio?) {
         final km = ida?.km ?? 0;
         e.last
-          ..modo = Transporte.cruzeiro
+          ..modo = ida?.modo ?? meio
           .._maior = double.infinity
           ..km = km;
       } else if (ida != null && ida.km > 2 && !perto) {
@@ -196,7 +196,7 @@ void _troco(Folha p, Transporte? modo, Linha o, int cor) {
       p.traco([o], cor, 1.2);
     case Transporte.pe:
       p.traco([o], cor, 2.8, const [.1, 5.6]);
-    case Transporte.carro:
+    case Transporte.carro || Transporte.autocarro:
       p.traco([o], cor, 2.4);
   }
 }

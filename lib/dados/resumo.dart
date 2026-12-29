@@ -7,6 +7,7 @@ import 'palavras.dart';
 const _como = {
   Transporte.pe: 'a pé',
   Transporte.carro: 'de carro',
+  Transporte.autocarro: 'de autocarro',
   Transporte.comboio: 'de comboio',
   Transporte.aviao: 'de avião',
   Transporte.barco: 'de barco',
@@ -69,6 +70,8 @@ double minutosDe(Transporte t, double km) => switch (t) {
       Transporte.pe => km / 4.8 * 60,
       // Na cidade anda-se devagar. Quanto maior o caminho, mais estrada rápida leva.
       Transporte.carro => (km < 5 ? km / 24 : km < 30 ? 5 / 24 + (km - 5) / 50 : 5 / 24 + 25 / 50 + (km - 30) / 88) * 60,
+      // Com paragens pelo meio.
+      Transporte.autocarro => minutosDe(Transporte.carro, km) * 1.25,
       Transporte.comboio => (km < 30 ? km / 45 : 30 / 45 + (km - 30) / 105) * 60,
       Transporte.aviao => km / 780 * 60 + 25,
       Transporte.barco => km / 28 * 60,

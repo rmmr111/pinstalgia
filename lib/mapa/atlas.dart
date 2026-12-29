@@ -129,12 +129,41 @@ class Nacoes {
       }();
 }
 
+/// Muitos textos seguidos, que só se separam quando alguém os lê.
+class Letras {
+  Letras(this._tudo, this._fins);
+  final String _tudo;
+  final Int32List _fins;
+  int get length => _fins.length;
+  String operator [](int i) {
+    final de = i == 0 ? 0 : _fins[i - 1], ate = _fins[i];
+    return de == ate ? '' : _tudo.substring(de, ate);
+  }
+}
+
 /// Uma localidade ou um monumento.
 class Lugar {
-  Lugar(this.nome, this.coord, {this.pais = '', this.gente = 0, this.icone = -1, this.tipo = '', this.outros = '', this.mundial = 0, this.parte = ''})
-      : chave = simplificar(nome),
+  Lugar(String nome, this.coord, {this.pais = '', this.gente = 0, this.icone = -1, this.tipo = '', String outros = '', this.mundial = 0, this.parte = ''})
+      : _nome = nome,
+        _outros = outros,
+        _chave = simplificar(nome),
+        _de = null,
+        _i = 0,
         v = vert(coord.lat);
-  final String nome, pais, tipo, outros, chave;
+
+  /// Da lista guardada: a posição já vem feita, e os nomes ficam por separar até fazerem falta.
+  Lugar.pronto(this._de, this._i, this.coord, this.v, {this.pais = '', this.gente = 0, this.icone = -1, this.tipo = ''})
+      : mundial = 0,
+        parte = '';
+  final (Letras, Letras, Letras)? _de;
+  final int _i;
+  String? _nome, _chave, _outros;
+  String get nome => _nome ??= _de!.$1[_i];
+
+  /// O nome sem acentos nem maiúsculas.
+  String get chave => _chave ??= _de!.$2[_i];
+  String get outros => _outros ??= _de!.$3[_i];
+  final String pais, tipo;
   final Coord coord;
   final int gente, icone;
   final double v;
@@ -276,6 +305,8 @@ class Lugares {
 
   /// Por ordem de fama; os primeiros têm nome em português.
   final List<Lugar> sitios;
+
+  static Lugares comListas((List<Lugar>, List<Lugar>) l, Uint8List mundiais, Uint8List nacoes) => Lugares(l.$1, l.$2, Patrimonio.ler(mundiais), Nacoes.ler(nacoes));
 
   static Lugares ler(Uint8List terras, Uint8List sitios, [Uint8List? mundiais, Uint8List? nacoes]) => Lugares([
         for (final l in const LineSplitter().convert(utf8.decode(terras)))

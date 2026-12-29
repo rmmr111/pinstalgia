@@ -6,7 +6,7 @@ import 'modelos.dart';
 import 'palavras.dart';
 
 /// Muda sempre que uma viagem passa a guardar alguma coisa que as versões anteriores da app não conhecem.
-const versaoDosDados = 1;
+const versaoDosDados = 3;
 
 typedef Json = Map<String, Object?>;
 
@@ -163,12 +163,12 @@ class _Juncao {
   final bool pcMaisNovo;
   final duvidas = <Duvida>[];
 
-  static const _textos = {'name', 'place', 'hope', 'best', 'worst', 'plan', 'text', 'addr', 'note', 'captions', 'names', 'notes'};
-  static const _nomes = {'name', 'place', 'addr'};
+  static const _textos = {'name', 'place', 'hope', 'best', 'worst', 'plan', 'text', 'addr', 'note', 'captions', 'names', 'notes', 'who'};
+  static const _nomes = {'name', 'place', 'addr', 'who'};
   static const _inteiros = {'at', 'home', 'paths', 'shots'};
   static const _dizer = {
     'place': 'local', 'hope': 'o que esperavas', 'best': 'o melhor', 'worst': 'o pior', 'plan': 'plano', 'addr': 'morada', //
-    'note': 'nota', 'captions': 'legenda de uma foto', 'names': 'nome numa foto', 'notes': 'nota numa foto',
+    'note': 'nota', 'captions': 'legenda de uma foto', 'names': 'nome numa foto', 'who': 'quem viajou', 'notes': 'nota numa foto',
   };
 
   Json junta(Json a, Json b) {

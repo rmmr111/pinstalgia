@@ -10,10 +10,11 @@ A lightweight app/PC program to create travel logs and plan trips, with no accou
 
 Planos e diário de viagem para Android e Windows. Sem conta, sem anúncios e a funcionar sem rede.
 
-- Mapas com o percurso de cada viagem, de carro, comboio, avião ou a pé
+- Mapas com o percurso de cada viagem, de carro, autocarro, comboio, avião, barco ou a pé
 - Diário por dia e por sítio, com fotografias
 - Exporta em PDF, em imagem e em formatos que outras apps de mapas leem
 - Sincroniza o telemóvel com o PC pelo Wi-Fi, sem passar por nenhum servidor
+- Partilha uma viagem com quem também usa a app, num ficheiro: só o plano, com o diário ou com as fotografias
 - Mapas de cidades e de países para usar sem rede
 
 *The app itself is in Portuguese for now.*

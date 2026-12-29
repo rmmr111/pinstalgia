@@ -28,7 +28,7 @@ OrdemMelhor? melhorOrdem(Viagem v, int dia, Lugares? l) {
   if (livres.length < 2) return null;
   // Com um avião ou um comboio pelo meio, a ordem não é só uma questão de distância.
   for (var i = 0; i + 1 < p.length; i++) {
-    if (!presa(p[i]) && !presa(p[i + 1]) && p[i].seguinte != Transporte.pe && p[i].seguinte != Transporte.carro) return null;
+    if (!presa(p[i]) && !presa(p[i + 1]) && p[i].seguinte != Transporte.pe && p[i].seguinte.via != Transporte.carro) return null;
   }
   Coord? cama(int i) => switch (v.dormida(i)) { final a? when !a.bordo => a.coord, _ => null };
   final de = d.semVolta || presa(p.first) ? null : cama(dia - 1), ate = d.semVolta || presa(p.last) ? null : cama(dia);

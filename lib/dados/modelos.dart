@@ -9,6 +9,7 @@ String novoId() => DateTime.now().microsecondsSinceEpoch.toRadixString(36) + _ac
 enum Transporte {
   pe('walk', 'A pé'),
   carro('car', 'Carro'),
+  autocarro('bus', 'Autocarro'),
   comboio('train', 'Comboio'),
   aviao('plane', 'Avião'),
   barco('boat', 'Barco'),
@@ -17,6 +18,9 @@ enum Transporte {
 
   const Transporte(this.codigo, this.nome);
   final String codigo, nome;
+
+  /// Por onde vai. O autocarro segue as mesmas estradas do carro.
+  Transporte get via => this == autocarro ? carro : this;
 
   /// Vai pela água.
   bool get noMar => this == barco || this == cruzeiro;
@@ -191,7 +195,10 @@ class Dia {
   /// Não contar a ida e a volta ao alojamento.
   bool semVolta = false;
 
-  /// Como se sai do alojamento e como se volta. Nulo deixa a app escolher pela distância.
+  /// Não ligar o último sítio de antes ao primeiro deste dia.
+  bool semPassagem = false;
+
+  /// Como se sai do alojamento, ou da cidade anterior, e como se volta. Nulo deixa a app escolher pela distância.
   Transporte? ida, volta;
 
   static String chave(Paragem a, Paragem b) => '${a.id}|${b.id}';
@@ -204,6 +211,7 @@ class Dia {
         if (grande.isNotEmpty) 'big': grande,
         if (fechado) 'closed': true,
         if (semVolta) 'nohome': true,
+        if (semPassagem) 'nolink': true,
         if (porArrumar case final l when l.isNotEmpty) 'loose': l,
         if (ida != null) 'out': ida!.codigo,
         if (volta != null) 'back': volta!.codigo,
@@ -221,6 +229,7 @@ class Dia {
     ..grande = j is Map ? _txt(j['big']) : ''
     ..fechado = j is Map && j['closed'] == true
     ..semVolta = j is Map && j['nohome'] == true
+    ..semPassagem = j is Map && j['nolink'] == true
     ..soltas = j is Map ? _lista(j['loose']).whereType<String>().toSet() : {}
     ..ida = _modo(j, 'out')
     ..volta = _modo(j, 'back');
@@ -276,7 +285,7 @@ class Ponto {
 
 /// Onde se dorme. A noite 0 é a do primeiro dia para o segundo.
 class Alojamento {
-  Alojamento(this.nome, this.coord, {String? id, this.morada = '', this.nota = '', this.bordo = false, Set<int>? noites})
+  Alojamento(this.nome, this.coord, {String? id, this.morada = '', this.nota = '', this.meio, Set<int>? noites})
       : id = id ?? novoId(),
         noites = noites ?? {};
   final String id;
@@ -284,14 +293,18 @@ class Alojamento {
   Coord coord;
   Set<int> noites;
 
-  /// Um navio: dorme-se a andar, por isso não tem sítio no mapa.
-  bool bordo;
+  /// Dorme-se a andar: num navio, num comboio, num avião ou num autocarro. Nulo em terra.
+  Transporte? meio;
+  static const meios = [Transporte.cruzeiro, Transporte.comboio, Transporte.aviao, Transporte.autocarro];
+
+  /// A andar, não tem sítio no mapa.
+  bool get bordo => meio != null;
 
   /// O alojamento como começo ou fim de um troço.
   Paragem get paragem => Paragem(nome, coord, id: 'dormir$id');
 
   Map<String, Object?> paraJson() => {
-        'id': id, 'name': nome, 'lat': coord.lat, 'lon': coord.lon, 'nights': noites.toList()..sort(), if (bordo) 'aboard': true,
+        'id': id, 'name': nome, 'lat': coord.lat, 'lon': coord.lon, 'nights': noites.toList()..sort(), if (meio case final m?) 'aboard': m == Transporte.cruzeiro ? true : m.codigo,
         if (morada.isNotEmpty) 'addr': morada, if (nota.isNotEmpty) 'note': nota, //
       };
 
@@ -303,7 +316,7 @@ class Alojamento {
         id: _txt(j['id']).isEmpty ? null : _txt(j['id']),
         morada: _txt(j['addr']),
         nota: _txt(j['note']),
-        bordo: j['aboard'] == true,
+        meio: j['aboard'] == true ? Transporte.cruzeiro : meios.where((m) => m.codigo == j['aboard']).firstOrNull,
         noites: _lista(j['nights']).whereType<int>().where((n) => n >= 0 && n < 400).toSet());
   }
 }
@@ -394,6 +407,19 @@ class Viagem {
   /// Nula quando ninguém o disse.
   Companhia? com;
 
+  /// Os nomes de quem foi, como a pessoa os escreveu: "Marta e João".
+  String quem = '';
+
+  /// "Amigos, com Marta e João". Vazio quando não se disse nada.
+  String get companhia => com == Companhia.solo || quem.isEmpty ? com?.titulo ?? '' : com == null ? 'Com $quem' : '${com!.nome}, com $quem';
+
+  /// Quem mandou esta viagem. Nulo quando é da própria pessoa, vazio quando não disse o nome.
+  String? de;
+
+  /// Com quem essa pessoa tinha ido, quando aqui é só uma ideia.
+  String deCom = '';
+  String? get recebida => de == null ? null : de!.isEmpty ? 'Recebida' : 'De $de';
+
   /// O que se escreveu sobre uma foto, pelo nome do ficheiro.
   final Map<String, String> legendas = {};
 
@@ -475,6 +501,9 @@ class Viagem {
         'kind': feita ? 'mem' : 'plan', 'done': aconteceu, 'loose': semDatas,
         if (favorita) 'fav': true,
         if (com != null) 'with': com!.name,
+        if (quem.isNotEmpty) 'who': quem,
+        if (de != null) 'by': de,
+        if (deCom.isNotEmpty) 'bywith': deCom,
         if (legendas.isNotEmpty) 'captions': legendas,
         if (cortes.isNotEmpty) 'crops': cortes,
         if (exemplo) 'example': true,
@@ -535,6 +564,9 @@ class Viagem {
       ..balanco = switch (j['score']) { final int n when n > 0 && n < 6 => n, _ => 0 }
       ..favorita = j['fav'] == true
       ..com = Companhia.values.where((x) => x.name == j['with']).firstOrNull
+      ..quem = _txt(j['who'])
+      ..de = j['by'] is String ? j['by'] as String : null
+      ..deCom = _txt(j['bywith'])
       ..legendas.addAll(_textos(j['captions']))
       ..cortes.addAll({
         if (j['crops'] case final Map m)

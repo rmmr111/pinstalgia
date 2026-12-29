@@ -35,7 +35,7 @@ import 'sitio.dart';
 import 'sugeridos.dart';
 import 'viagem.dart';
 
-enum _Que { cabeca, partida, regresso, dia, nota, ida, sitio, volta, vazio, arrumar, dormir, porLocalizar, ordem, sugere, fora, semDia, ponto, fim }
+enum _Que { cabeca, partida, regresso, dia, passagem, nota, ida, sitio, volta, vazio, arrumar, dormir, porLocalizar, ordem, sugere, fora, semDia, ponto, fim }
 
 /// Uma linha da página: o que é, de que dia e a sua ordem.
 class _Linha {
@@ -422,6 +422,40 @@ class _ParteViagemState extends State<ParteViagem> {
     casa.armazem.mudar(viva, () => ida ? viva.dias[i].ida = r.$1 : viva.dias[i].volta = r.$1);
   }
 
+  /// Sai-se de um alojamento em terra. O que vem de outra cidade fica entre os dois dias.
+  static bool _daCama(Casa casa, Viagem v, int i) => casa.cartas.passagem(v, i) == null && casa.cartas.voltas(v, i).$1 != null;
+
+  /// De uma cidade para a outra, entre dois dias.
+  Widget _passagem(Casa casa, Viagem v, int i) {
+    final (a, b) = casa.cartas.passagem(v, i)!;
+    final l = casa.cartas.lugares, e = casa.cartas.voltas(v, i).$1;
+    final terras = nomesDasTerras(v, l);
+    // O mesmo nome que se dá ao dia, para um bairro não passar por cidade.
+    String nome(Paragem p) => p.transito || p.casa ? p.nome : (terras[p] ?? l?.cidadeEm(p.coord)?.nome ?? p.nome).replaceFirst(RegExp(r', sítio \d+$'), '');
+    final igual = nome(a) == nome(b), de = igual ? a.nome : nome(a), para = igual ? b.nome : nome(b);
+    void muda(void Function(Dia) f) {
+      final viva = casa.armazem.viagem(v.id);
+      if (viva != null && i < viva.dias.length) casa.armazem.mudar(viva, () => f(viva.dias[i]));
+    }
+
+    if (e == null) {
+      return Padding(
+          padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
+          child: Align(
+              alignment: Alignment.centerLeft,
+              child: Ligacao('Ligar $de a $para', () => muda((d) => d
+                ..semPassagem = false
+                ..semVolta = false), corpo: 16)));
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: _perna(v, e, () async {
+        final r = await escolherTransporte(context, v, e, naoLigar: () => muda((d) => d.semPassagem = true));
+        if (r != null) muda((d) => d.ida = r.$1);
+      }, titulo: 'De $de para $para'),
+    );
+  }
+
   void _escreveDia(Viagem v, int i, bool vivida) => escreverNaViagem(context, v, nomeDoDia(v, i), v.dias[i].texto, (x, s) {
         if (i < x.dias.length) x.dias[i].texto = s;
       }, dica: vivida ? 'Um cheiro, uma conversa, um imprevisto' : 'Horários, reservas, ideias');
@@ -434,11 +468,12 @@ class _ParteViagemState extends State<ParteViagem> {
         const _Linha(_Que.cabeca, -1),
         if (!v.semDatas) const _Linha(_Que.partida, 0),
         for (final (i, d) in v.dias.indexed) ...[
+          if (casa.cartas.passagem(v, i) != null && !(d.fechado && v.dias[i - 1].fechado)) _Linha(_Que.passagem, i),
           _Linha(_Que.dia, i),
           if (!d.fechado) ...[
             _Linha(_Que.nota, i),
             if (d.porArrumar.isNotEmpty) _Linha(_Que.arrumar, i),
-            if (casa.cartas.voltas(v, i).$1 != null) _Linha(_Que.ida, i),
+            if (_daCama(casa, v, i)) _Linha(_Que.ida, i),
             for (var n = 0; n < d.paragens.length; n++)
               if (!_eDasPontas(v, d.paragens[n])) _Linha(_Que.sitio, i, n),
             if (d.paragens.every((p) => _eDasPontas(v, p))) _Linha(_Que.vazio, i),
@@ -500,7 +535,9 @@ class _ParteViagemState extends State<ParteViagem> {
       Padding(
         padding: const EdgeInsets.fromLTRB(22, 14, 22, 4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (v.com case final c?) Text(c.titulo, style: context.italico.copyWith(fontSize: 18, color: context.tons.destaque)),
+          if (v.recebida case final r?)
+            Text(v.deCom.isEmpty ? r : '$r (${v.deCom[0].toLowerCase()}${v.deCom.substring(1)})', style: context.italico.copyWith(fontSize: 18, color: context.tons.destaque)),
+          if (v.companhia.isNotEmpty) Text(v.companhia, style: context.italico.copyWith(fontSize: 18, color: context.tons.destaque)),
           Text(v.nome, style: context.titulo(38)),
           const SizedBox(height: 4),
           Text([onde, periodo(v)].where((s) => s.isNotEmpty).join(', '),
@@ -544,6 +581,8 @@ class _ParteViagemState extends State<ParteViagem> {
         ]);
       case _Que.regresso:
         return KeyedSubtree(key: const ValueKey('regresso'), child: _linhaDaPonta(casa, v, regressoDe(v), false));
+      case _Que.passagem:
+        return KeyedSubtree(key: ValueKey('passagem$i'), child: _passagem(casa, v, i));
       case _Que.dia:
         final d = v.dias[i], on = !d.fechado, n = sitiosDoDia(d, cartas.lugares), f = d.paragens.fold(0, (n, p) => n + p.fotos.length);
         final andado = percorrido(cartas.doDia(v, i));
@@ -606,7 +645,7 @@ class _ParteViagemState extends State<ParteViagem> {
         final e = cartas.voltas(v, i).$1!, a = v.dormida(i - 1);
         return KeyedSubtree(
             key: ValueKey('ida$i'),
-            child: _perna(v, e, () => _transporteDaCama(casa, v, i, e, true), nota: a == null || a.bordo ? 'do porto anterior' : 'de ${a.nome}'));
+            child: _perna(v, e, () => _transporteDaCama(casa, v, i, e, true), nota: a == null ? '' : 'de ${a.nome}'));
       case _Que.volta:
         final e = cartas.voltas(v, i).$2!;
         return KeyedSubtree(key: ValueKey('volta$i'), child: _perna(v, e, () => _transporteDaCama(casa, v, i, e, false)));
@@ -615,14 +654,14 @@ class _ParteViagemState extends State<ParteViagem> {
         final numero = _numeros[p] ?? 0;
         return Column(key: ValueKey(p.id), crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           ReorderableDelayedDragStartListener(index: k, child: _achavel(p.id, _sitio(casa, v, p, numero, vivida,
-                  cima: x.n > (partidaDe(v) != null && i == 0 ? 1 : 0) || cartas.voltas(v, i).$1 != null, baixo: x.n < legs.length || cartas.voltas(v, i).$2 != null))),
+                  cima: x.n > (partidaDe(v) != null && i == 0 ? 1 : 0) || _daCama(casa, v, i), baixo: x.n < legs.length || cartas.voltas(v, i).$2 != null))),
           if (x.n < legs.length) _perna(v, legs[x.n], () => _transporte(casa, v, i, x.n, legs[x.n])),
         ]);
       case _Que.vazio:
         return Padding(
           key: ValueKey('vazio$i'),
           padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
-          child: Text(noMar(v, i) ? 'Um dia inteiro a navegar.' : 'Ainda sem sítios.', style: context.italico),
+          child: Text(noMar(v, i) ? 'Um dia inteiro a navegar.' : aCaminho(v, i) ? 'Um dia inteiro a caminho.' : 'Ainda sem sítios.', style: context.italico),
         );
       case _Que.dormir:
         final a = v.dormida(i)!;
@@ -738,17 +777,17 @@ class _ParteViagemState extends State<ParteViagem> {
   }
 
   /// O transporte, a distância e o tempo, na linha que liga dois sítios. Tocar muda o transporte.
-  Widget _perna(Viagem v, Troco x, VoidCallback f, {String nota = ''}) {
+  Widget _perna(Viagem v, Troco x, VoidCallback f, {String nota = '', String titulo = ''}) {
     final t = context.tons, fotos = eEstacao(x.a) && x.modo == Transporte.funicular ? x.a.fotos : const <String>[];
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 22),
-      decoration: _Fio.fundo(t.linha, cima: true, baixo: true),
+      decoration: titulo.isEmpty ? _Fio.fundo(t.linha, cima: true, baixo: true) : null,
       child: Row(children: [
         Expanded(
           child: Semantics(
             container: true,
             button: true,
-            label: 'Transporte: ${x.modo.nome}. Mudar',
+            label: '${titulo.isEmpty ? 'Transporte' : titulo}: ${x.modo.nome}. Mudar',
             onTap: f,
             excludeSemantics: true,
             child: GestureDetector(
@@ -765,7 +804,10 @@ class _ParteViagemState extends State<ParteViagem> {
                       child: Icone(sinais[x.modo]!, cor: t.suave, tamanho: 20)),
                   const SizedBox(width: 14),
                   Expanded(
-                      child: Text([distanciaETempo(x), if (nota.isNotEmpty) nota].join(', '), maxLines: 1, overflow: TextOverflow.ellipsis, style: context.italico.copyWith(fontSize: 15))),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    if (titulo.isNotEmpty) Text(titulo, style: context.nome.copyWith(fontSize: 18)),
+                    Text([if (titulo.isNotEmpty) x.modo.nome, distanciaETempo(x), if (nota.isNotEmpty) nota].join(', '), maxLines: 1, overflow: TextOverflow.ellipsis, style: context.italico.copyWith(fontSize: 15)),
+                  ])),
                 ]),
               ),
             ),

@@ -37,7 +37,7 @@ class Computador {
         return de.length;
       case 'abrir':
         final l = await Janelas.abrir('Abrir um ficheiro', const [
-          ('Cópias e mapas', '*.zip;*.json;*.kml;*.kmz;*.gpx;*.geojson;*.csv'),
+          ('Viagens, cópias e mapas', '*.pinstalgia;*.zip;*.json;*.kml;*.kmz;*.gpx;*.geojson;*.csv'),
           ('Todos os ficheiros', '*.*'),
         ]);
         if (l.isEmpty) return null;

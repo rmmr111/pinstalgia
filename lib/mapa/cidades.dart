@@ -186,7 +186,7 @@ class Cidades extends ChangeNotifier {
   // ---------- caminhos ----------
 
   static String _chave(Coord a, Coord b, [Transporte t = Transporte.pe]) =>
-      '${switch (t) { Transporte.pe => '', Transporte.comboio when km(a, b) < 15 => 'carris:', _ => '${t.codigo}:' }}${a.lat.toStringAsFixed(5)},${a.lon.toStringAsFixed(5)};${b.lat.toStringAsFixed(5)},${b.lon.toStringAsFixed(5)}';
+      '${switch (t.via) { Transporte.pe => '', Transporte.comboio when km(a, b) < 15 => 'carris:', _ => '${t.via.codigo}:' }}${a.lat.toStringAsFixed(5)},${a.lon.toStringAsFixed(5)};${b.lat.toStringAsFixed(5)},${b.lon.toStringAsFixed(5)}';
 
   /// Caminho guardado quando se libertou espaço.
   List<Coord>? rotaGuardada(Coord a, Coord b, [Transporte t = Transporte.pe]) =>

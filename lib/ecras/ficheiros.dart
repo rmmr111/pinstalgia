@@ -12,6 +12,7 @@ import '../dados/mapas.dart';
 import '../dados/modelos.dart';
 import '../dados/opcoes_da_foto.dart';
 import '../dados/palavras.dart';
+import '../dados/viagem_partilhada.dart';
 import '../mapa/atlas.dart';
 import '../mapa/geo.dart';
 import '../ui/aparelho.dart';
@@ -21,6 +22,7 @@ import '../ui/pecas.dart';
 import 'album.dart';
 import 'arrumar.dart';
 import 'folhas.dart';
+import 'partilhar.dart';
 import 'reconhecer.dart';
 import 'galeria.dart';
 import 'importar.dart';
@@ -193,7 +195,7 @@ class _FolhaDeCopiaState extends State<_FolhaDeCopia> {
           abrirDeFora(widget.fora);
         }),
         const SizedBox(height: 10),
-        Text('Aceita as cópias desta app e mapas em KML, KMZ, GPX, GeoJSON ou CSV. Junta ao que já tens, sem apagar nada.',
+        Text('Aceita viagens que te enviaram, as cópias desta app e mapas em KML, KMZ, GPX, GeoJSON ou CSV. Junta ao que já tens, sem apagar nada.',
             style: context.italico.copyWith(fontSize: 15)),
       ],
     ]);
@@ -339,7 +341,10 @@ Future<(Object, String)?> _ler(BuildContext context, File f, String nome, {bool 
   }
 
   try {
-    return (await comEspera(context, 'A ler o ficheiro…', () => abrirFicheiro(f, a, galeria: Aparelho.galeriaDeOrigem())), nome);
+    final r = await comEspera(context, 'A ler o ficheiro…', () => abrirFicheiro(f, a, galeria: Aparelho.galeriaDeOrigem()));
+    // Uma viagem que chegou de alguém ainda se vai ler outra vez, se a pessoa a guardar.
+    if (r is Partilhada) r.ficheiro = await f.rename((await Aparelho.temporario('partilhada${DateTime.now().microsecondsSinceEpoch}.tmp')).path);
+    return (r, nome);
   } on ErroDeLeitura catch (e) {
     diz(e.texto);
   } catch (e) {
@@ -364,6 +369,7 @@ Future<void> abrirDeFora(BuildContext context) async {
 }
 
 Future<void> _abrirLido(BuildContext context, (Object, String) r) async {
+  if (r.$1 case final Partilhada p) return verPartilhada(context, p);
   final a = Casa.de(context).armazem;
   if (r.$1 case final Recuperado c) {
     final casa = Casa.de(context), vazia = a.viagens.every((v) => v.exemplo);
@@ -448,6 +454,10 @@ Future<String?> _mudaram(BuildContext context, List<Viagem> l) => abrirFolha<Str
 Future<Viagem?> viagemDeUmMapa(BuildContext context, {bool? feita}) async {
   final r = await _escolher(context, naFolha: true);
   if (r == null || !context.mounted) return null;
+  if (r.$1 case final Partilhada p) {
+    await verPartilhada(context, p, naFolha: true);
+    return null;
+  }
   if (r.$1 is! MapaLido) {
     await avisarNaFolha(context, 'Esse ficheiro é uma cópia da app. Abre-a em “Cópias e ficheiros”, na página de entrada.');
     return null;
@@ -486,6 +496,7 @@ Future<void> abrirRecebido(BuildContext context, File f, String nome) async {
 Future<void> importarPontos(BuildContext context, Viagem v) async {
   final r = await _escolher(context);
   if (r == null || !context.mounted) return;
+  if (r.$1 case final Partilhada p) return verPartilhada(context, p);
   if (r.$1 is! MapaLido) return avisar(context, 'Esse ficheiro é uma cópia. Abre-a na página de entrada.');
   final l = _lugares(context), a = Casa.de(context).armazem, viva = a.viagem(v.id);
   if (l == null || viva == null) return;

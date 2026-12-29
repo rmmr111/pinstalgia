@@ -35,13 +35,17 @@ String nomeDoDia(Viagem v, int i) =>
 
 String tituloDoDia(Viagem v, Dia d) => switch (d.paragens.length) {
       0 when noMar(v, v.dias.indexOf(d)) => 'Dia no mar',
+      0 when aCaminho(v, v.dias.indexOf(d)) => 'Dia a caminho',
       0 => v.memoria() ? (d.texto.isEmpty ? 'Dia sem memórias' : 'Dia sem sítios') : 'Dia por planear',
       1 => d.paragens.first.nome,
       _ => '${d.paragens.first.nome} a ${d.paragens.last.nome}',
     };
 
 /// Acorda-se ou dorme-se num navio.
-bool noMar(Viagem v, int i) => (v.dormida(i)?.bordo ?? false) || (v.dormida(i - 1)?.bordo ?? false);
+bool noMar(Viagem v, int i) => (v.dormida(i)?.meio?.noMar ?? false) || (v.dormida(i - 1)?.meio?.noMar ?? false);
+
+/// Um dia inteiro num comboio, num avião ou num autocarro: acorda-se e volta-se a dormir lá.
+bool aCaminho(Viagem v, int i) => !noMar(v, i) && (v.dormida(i)?.bordo ?? false) && (v.dormida(i - 1)?.bordo ?? false);
 
 String quilometros(double km, {bool cerca = false}) {
   final String n;

@@ -43,6 +43,9 @@ class Janelas {
   /// O nome por cima da janela.
   static Future<void> titulo(String s) => Isolate.run(() => _comJanela((j) => j.titulo(s)));
 
+  /// Traz para a frente a janela de outra Pinstalgia já aberta.
+  static Future<void> trazer(String titulo, [String classe = _classe]) => Isolate.run(() => _trazer(titulo, classe));
+
   /// A janela passa a tapar o ecrã onde está, sem barras. Devolve o que é preciso para a repor, ou nulo se não a encontrou.
   static Future<List<int>?> encher([String classe = _classe]) => Isolate.run(() => _comJanela((j) => j.enche(), classe));
 
@@ -204,6 +207,27 @@ T? _comJanela<T>(T Function(_Janela) f, [String classe = _classe]) {
       if (quem.cast<Uint32>().value == eu) return f(_Janela(u, m, j));
     }
     return null;
+  } finally {
+    m.larga();
+  }
+}
+
+bool _trazer(String titulo, String classe) {
+  final u = DynamicLibrary.open('user32.dll'), m = _Memoria();
+  try {
+    final procura = u.lookupFunction<IntPtr Function(IntPtr, IntPtr, Pointer<Void>, Pointer<Void>), int Function(int, int, Pointer<Void>, Pointer<Void>)>('FindWindowExW');
+    final de = u.lookupFunction<Uint32 Function(IntPtr, Pointer<Void>), int Function(int, Pointer<Void>)>('GetWindowThreadProcessId');
+    final minima = u.lookupFunction<Int32 Function(IntPtr), int Function(int)>('IsIconic');
+    final eu = DynamicLibrary.open('kernel32.dll').lookupFunction<Uint32 Function(), int Function()>('GetCurrentProcessId')();
+    final nome = m.texto(classe), letra = m.texto(titulo), quem = m.bytes(4);
+    var j = 0;
+    while ((j = procura(0, j, nome, letra)) != 0) {
+      de(j, quem);
+      if (quem.cast<Uint32>().value == eu) continue;
+      if (minima(j) != 0) u.lookupFunction<Int32 Function(IntPtr, Int32), int Function(int, int)>('ShowWindow')(j, 9);
+      return u.lookupFunction<Int32 Function(IntPtr), int Function(int)>('SetForegroundWindow')(j) != 0;
+    }
+    return false;
   } finally {
     m.larga();
   }

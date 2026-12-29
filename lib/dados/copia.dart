@@ -7,6 +7,7 @@ import 'copia_automatica.dart' show PastaDaCopia;
 import 'encontrar_fotos.dart';
 import 'mapas.dart';
 import 'modelos.dart';
+import 'viagem_partilhada.dart';
 import 'passeio.dart';
 import 'sincronia.dart' show canonico;
 import 'zip.dart';
@@ -143,6 +144,7 @@ Future<Object> abrirFicheiro(File f, Armazem a, {GaleriaDeOrigem? galeria, bool 
         final fotos = z.nomes.toSet();
         return await _recuperar(j, a, (n) => fotos.contains('fotos/$n'), (n) => z.ler('fotos/$n'));
       }
+      if (Partilhada.reconhece(z)) return await Partilhada.ler(f, z);
       final mapa = z.nomes.where((n) => RegExp(r'\.(kml|gpx|csv|geojson)$', caseSensitive: false).hasMatch(n));
       if (mapa.isEmpty) throw const ErroDeLeitura('Este ZIP não traz viagens nem mapas.');
       return MapaLido.ler(MapaLido.textoDe(await z.ler(mapa.first)));

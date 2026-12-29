@@ -78,49 +78,6 @@ class _Linha extends StatelessWidget {
       );
 }
 
-/// Uma escolha entre várias.
-class _Opcao extends StatelessWidget {
-  const _Opcao(this.nome, this.valor, this.aoTocar, {this.nota = '', this.linha = false});
-  final String nome, nota;
-  final bool valor, linha;
-  final VoidCallback aoTocar;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tons;
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
-      checked: valor,
-      button: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: aoTocar,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 46),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: linha ? BoxDecoration(border: Border(bottom: BorderSide(color: t.linha))) : null,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
-              width: 20,
-              height: 20,
-              margin: const EdgeInsets.only(top: 3, right: 14),
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: valor ? t.destaque : t.suave, width: 1.4)),
-              child: valor ? DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, color: t.destaque)) : null,
-            ),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(nome, style: context.corpo),
-                if (nota.isNotEmpty) Text(nota, style: context.italico),
-              ]),
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
-}
-
 class _Barra extends StatelessWidget {
   const _Barra(this.titulo, this.feitas, this.total, {this.falta});
   final String titulo;
@@ -711,7 +668,7 @@ class _NoPcState extends State<_NoPc> {
           LinearProgressIndicator(minHeight: 2, color: context.tons.destaque, backgroundColor: context.tons.linha),
         ] else ...[
           const Seccao('Nesta rede'),
-          for (final a in _achados) _Opcao(a.nome, false, () => _escolhe(a), nota: 'Pronto a sincronizar', linha: true),
+          for (final a in _achados) Opcao(a.nome, false, () => _escolhe(a), nota: 'Pronto a sincronizar', linha: true),
         ],
         const SizedBox(height: 18),
         if (_escreveEndereco) ...[
@@ -827,7 +784,7 @@ class _NoPcState extends State<_NoPc> {
           const SizedBox(height: 10),
           Text(_todos(l), style: context.nome),
           for (final (d, nome) in [(Destino.manter, 'Manter no $aqui'), (Destino.apagar, 'Apagar também no $aqui'), (Destino.repor, 'Repor no $la')])
-            if (_podem(onde).contains(d)) _Opcao(nome, _destino(onde) == d, () => setState(() => _destinos[onde] = d)),
+            if (_podem(onde).contains(d)) Opcao(nome, _destino(onde) == d, () => setState(() => _destinos[onde] = d)),
         ],
       if (marcas > 0) ...[
         const Seccao('Monumentos'),
@@ -852,7 +809,7 @@ class _NoPcState extends State<_NoPc> {
           (Fica.doPc, d.doPc, 'PC${_quandoFoi(p.pc, d)}'),
           if (d.inteira) (Fica.ambos, 'Ficar com as duas viagens, lado a lado', '') else if (!d.nome) (Fica.ambos, 'Ficar com os dois textos, um a seguir ao outro', ''),
         ])
-          _Opcao(texto, _escolhas[d.chave] == f, () => setState(() => _escolhas[d.chave] = f), nota: nota, linha: true),
+          Opcao(texto, _escolhas[d.chave] == f, () => setState(() => _escolhas[d.chave] = f), nota: nota, linha: true),
       ],
     ],
         titulo: 'Qual fica?',

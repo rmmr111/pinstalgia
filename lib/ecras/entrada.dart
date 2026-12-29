@@ -66,6 +66,7 @@ class _EntradaState extends State<Entrada> {
   void initState() {
     super.initState();
     Aparelho.recebido.addListener(_chegou);
+    if (Aparelho.recebido.value != null) _chegou();
     Aparelho.pedirRecebido();
   }
 
@@ -90,6 +91,8 @@ class _EntradaState extends State<Entrada> {
         juntarDeFora(context, r.texto);
       }
     });
+    // Com o ecrã parado não havia próximo desenho, e só abria ao primeiro toque.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   Future<void> _nova(BuildContext context) async {
@@ -237,6 +240,7 @@ class _EntradaState extends State<Entrada> {
         (Tracos.lar, 'Casa', () => folhaDaCasa(context), false),
         (Tracos.guardado, 'Mapas', () => folhaDosMapas(context), false),
         (Tracos.percurso, Aparelho.pc ? 'Sincronizar com o telemóvel' : 'Sincronizar com o PC', () => abrirEcra<void>(context, const EcraSincronizar()), false),
+        (Tracos.pasta, 'Abrir viagem recebida', () => abrirDeFora(context), false),
         (Tracos.caixa, 'Cópias e ficheiros', () => folhaDeCopia(context, [...todas], abrir: true), false),
         (Tracos.sobre, 'Créditos e licenças', () => _creditos(context), false),
         (Tracos.cafe, 'Apoiar a Pinstalgia', () => _abre(context, 'https://ko-fi.com/rmmr111'), false),
@@ -404,16 +408,17 @@ class _Destaque extends StatelessWidget {
       ));
 }
 
-/// "Com amigos", na cor da viagem, por cima do nome. Sem nada escolhido, não ocupa lugar.
+/// "Com amigos", ou "De Ricardo" numa viagem recebida, na cor da viagem, por cima do nome. Sem nada escolhido, não ocupa lugar.
 class _Companhia extends StatelessWidget {
   const _Companhia(this.v, this.corpo);
   final Viagem v;
   final double corpo;
+  String get _texto => v.recebida ?? v.com?.titulo ?? '';
 
   @override
-  Widget build(BuildContext context) => v.com == null
+  Widget build(BuildContext context) => _texto.isEmpty
       ? const SizedBox()
-      : ComCor(v, Builder(builder: (c) => Text(v.com!.titulo, style: c.italico.copyWith(fontSize: corpo, height: 1.2, color: c.tons.destaque))));
+      : ComCor(v, Builder(builder: (c) => Text(_texto, maxLines: 1, overflow: TextOverflow.ellipsis, style: c.italico.copyWith(fontSize: corpo, height: 1.2, color: c.tons.destaque))));
 }
 
 /// Os pinos de "Como correu", na cor da viagem. Sem balanço, não ocupa lugar.

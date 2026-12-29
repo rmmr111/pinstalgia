@@ -111,7 +111,7 @@ void main() {
       Dia(),
       Dia([p('Nápoles', 40.85, 14.27)]),
     ])
-      ..alojamentos = [Alojamento('Navio', const Coord(41.38, 2.18), noites: {0, 1})..bordo = true]
+      ..alojamentos = [Alojamento('Navio', const Coord(41.38, 2.18), noites: {0, 1})..meio = Transporte.cruzeiro]
       ..ruas = true;
     expect(noMar(v, 1), true);
     final x = Viagem.ler(jsonDecode(jsonEncode(v.paraJson())))!, q = x.dias[0].paragens.single;
@@ -164,6 +164,7 @@ void main() {
       Dia([p('A', 41.1496, -8.6109), p('B', 41.1455, -8.6150)]),
       Dia([p('C', 38.7139, -9.1394), p('D', 38.7100, -9.1330)]),
     ]);
+    v.dias[1].semPassagem = true;
     expect(m.porAcertar(v).length, 2);
     expect(m.aDescarregar(v) > 0, true);
     // Um sítio que a app fez, à espera do nome da rua.

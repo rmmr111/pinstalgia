@@ -27,11 +27,14 @@ import 'tracos.dart';
 
 /// O que a pessoa escolheu para toda a app.
 class Definicoes {
-  const Definicoes({this.aspeto = ThemeMode.system, this.cor = corDeOrigem, this.papel = 0, this.recentes = const [], this.lar, this.semLar = false, this.comeco = '', this.nacoes = true, this.ruasDaNet = true, this.dadosMoveis = false});
+  const Definicoes({this.aspeto = ThemeMode.system, this.cor = corDeOrigem, this.papel = 0, this.recentes = const [], this.lar, this.semLar = false, this.comeco = '', this.nacoes = true, this.ruasDaNet = true, this.dadosMoveis = false, this.nome = ''});
   final ThemeMode aspeto;
 
   /// Como se começou a última viagem, para abrir na mesma frase.
   final String comeco;
+
+  /// Como a pessoa se chama, para o dizer nas viagens que manda.
+  final String nome;
 
   /// Contar a Escócia, a Inglaterra, o País de Gales e a Irlanda do Norte cada uma por si.
   final bool nacoes;
@@ -49,7 +52,7 @@ class Definicoes {
   /// Não quer que a app volte a perguntar pela casa.
   final bool semLar;
 
-  Definicoes com({ThemeMode? aspeto, int? cor, int? papel, List<int>? recentes, (String, Coord)? lar, bool? semLar, String? comeco, bool? nacoes, bool? ruasDaNet, bool? dadosMoveis}) => Definicoes(
+  Definicoes com({ThemeMode? aspeto, int? cor, int? papel, List<int>? recentes, (String, Coord)? lar, bool? semLar, String? comeco, bool? nacoes, bool? ruasDaNet, bool? dadosMoveis, String? nome}) => Definicoes(
       aspeto: aspeto ?? this.aspeto,
       cor: cor ?? this.cor,
       papel: papel ?? this.papel,
@@ -59,12 +62,13 @@ class Definicoes {
       comeco: comeco ?? this.comeco,
       nacoes: nacoes ?? this.nacoes,
       ruasDaNet: ruasDaNet ?? this.ruasDaNet,
-      dadosMoveis: dadosMoveis ?? this.dadosMoveis);
+      dadosMoveis: dadosMoveis ?? this.dadosMoveis,
+      nome: nome ?? this.nome);
 
   Definicoes semCasa() =>
-      Definicoes(aspeto: aspeto, cor: cor, papel: papel, recentes: recentes, semLar: true, comeco: comeco, nacoes: nacoes, ruasDaNet: ruasDaNet, dadosMoveis: dadosMoveis);
+      Definicoes(aspeto: aspeto, cor: cor, papel: papel, recentes: recentes, semLar: true, comeco: comeco, nacoes: nacoes, ruasDaNet: ruasDaNet, dadosMoveis: dadosMoveis, nome: nome);
 
-  Map<String, Object?> paraJson() => {'aspeto': aspeto.name, 'cor': cor, 'papel': papel, 'recentes': recentes, 'semLar': semLar, 'comeco': comeco, 'nacoes': nacoes, 'ruasDaNet': ruasDaNet, 'dadosMoveis': dadosMoveis,
+  Map<String, Object?> paraJson() => {'aspeto': aspeto.name, 'cor': cor, 'papel': papel, 'recentes': recentes, 'semLar': semLar, 'comeco': comeco, 'nacoes': nacoes, 'ruasDaNet': ruasDaNet, 'dadosMoveis': dadosMoveis, if (nome.isNotEmpty) 'nome': nome,
         if (lar case final l?) 'lar': {'nome': l.$1, 'lat': l.$2.lat, 'lon': l.$2.lon}, //
       };
 
@@ -84,6 +88,7 @@ class Definicoes {
         nacoes: j['nacoes'] != false,
         ruasDaNet: j['ruasDaNet'] != false,
         dadosMoveis: j['dadosMoveis'] == true,
+        nome: j['nome'] is String ? j['nome'] as String : '',
         lar: onde != null && onde.valida ? ('${(h as Map)['nome'] ?? 'Casa'}', onde) : null,
         recentes: r is List ? r.whereType<int>().where((c) => c >= 0 && c <= 0xFFFFFF).take(6).toList() : const []);
   }

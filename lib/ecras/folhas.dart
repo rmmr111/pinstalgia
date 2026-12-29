@@ -14,6 +14,7 @@ import '../dados/palavras.dart';
 import '../dados/reconhecer.dart';
 import '../dados/passeio.dart';
 import '../dados/pontos.dart';
+import '../dados/viagem_partilhada.dart' show limpo;
 import '../mapa/troco.dart';
 import '../ui/aparelho.dart';
 import '../ui/casa.dart';
@@ -28,6 +29,7 @@ import 'exportar.dart';
 import 'ficheiros.dart';
 import 'album.dart';
 import 'viagem.dart';
+import 'partilhar.dart';
 import 'percurso.dart';
 import 'arrumar.dart';
 import 'ponto.dart' show GrelhaDeIcones;
@@ -37,6 +39,7 @@ import 'reconhecer.dart';
 const sinais = {
   Transporte.pe: Tracos.pe,
   Transporte.carro: Tracos.carro,
+  Transporte.autocarro: Tracos.autocarro,
   Transporte.comboio: Tracos.comboio,
   Transporte.aviao: Tracos.aviao,
   Transporte.barco: Tracos.barco,
@@ -45,7 +48,7 @@ const sinais = {
 };
 
 /// Como se vai de um sítio ao seguinte. O segundo valor diz se a pessoa quer desenhar o caminho.
-Future<(Transporte, bool)?> escolherTransporte(BuildContext context, Viagem v, Troco x, {bool desenhar = false}) => abrirFolha<(Transporte, bool)>(
+Future<(Transporte, bool)?> escolherTransporte(BuildContext context, Viagem v, Troco x, {bool desenhar = false, VoidCallback? naoLigar}) => abrirFolha<(Transporte, bool)>(
     context,
     v.memoria() ? 'Como foste?' : 'Como vais?',
     (c) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
@@ -70,6 +73,13 @@ Future<(Transporte, bool)?> escolherTransporte(BuildContext context, Viagem v, T
                 ),
               ),
             ),
+          if (naoLigar != null)
+            Align(
+                alignment: Alignment.centerLeft,
+                child: Ligacao('Não ligar', () {
+                  Navigator.pop(c);
+                  naoLigar();
+                }, corpo: 16)),
           if (desenhar)
             Align(
                 alignment: Alignment.centerLeft,
@@ -89,7 +99,8 @@ Future<void> menuDaViagem(BuildContext context, Viagem v, {bool favorita = true}
         if (porConfirmar(v)) ('Já aconteceu', '', 'aconteceu'),
         if (v.memoria() && !v.semDatas && !v.exemplo) ('Voltar a plano', '', 'plano'),
         if (aRever > 0) ('Reconhecer monumentos', '${conta(aRever, 'sítio', 'sítios')} com nome de rua ao pé de um', 'reconhecer'),
-        if (v.fotos.isNotEmpty) ('Rearrumar as fotos do álbum', 'Põe cada uma no sítio onde foi tirada', 'arrumar'),
+        if (v.fotos.isNotEmpty && (v.de == null || v.paragens.any((p) => p.tiradas.isNotEmpty))) ('Rearrumar as fotos do álbum', 'Põe cada uma no sítio onde foi tirada', 'arrumar'),
+        ('Partilhar viagem', 'Com quem também usa a Pinstalgia', 'partilhar'),
         ('Exportar', '', 'exportar'),
         ('Apagar viagem', '', 'apagar'),
       ],
@@ -108,6 +119,8 @@ Future<void> menuDaViagem(BuildContext context, Viagem v, {bool favorita = true}
       reconhecerMonumentos(context, v);
     case 'arrumar':
       arrumarUma(context, v);
+    case 'partilhar':
+      partilharViagem(context, v);
     case 'exportar':
       abrirEcra<void>(context, EcraExportar(v.id));
     case 'apagar':
@@ -226,6 +239,7 @@ class _FolhaViagemState extends State<_FolhaViagem> {
   late bool _semDatas = widget.v?.semDatas ?? false;
   late int? _cor = widget.v?.cor;
   late Companhia? _com = widget.v?.com;
+  late final _quem = TextEditingController(text: widget.v?.quem ?? '');
   late DateTime _inicio;
   Achado? _onde;
 
@@ -296,6 +310,7 @@ class _FolhaViagemState extends State<_FolhaViagem> {
     _dias.dispose();
     _data.dispose();
     _espera.dispose();
+    _quem.dispose();
     super.dispose();
   }
 
@@ -411,7 +426,9 @@ class _FolhaViagemState extends State<_FolhaViagem> {
           if (!_opcoes[i].fora) _lidas[i].nome = await casa.armazem.guardarFoto(await x.ficheiro.readAsBytes());
         }
       }
-      final v = Viagem(nome, r.inicio, List.generate(r.dias.length, (_) => Dia()), feita: true, cor: _cor, centro: r.centro)..com = _com;
+      final v = Viagem(nome, r.inicio, List.generate(r.dias.length, (_) => Dia()), feita: true, cor: _cor, centro: r.centro)
+        ..com = _com
+        ..quem = _nomes;
       aplicarFotos(v, plano);
       marcarCasa(v, casa.definicoes.lar, l);
       final visitas = [for (final p in v.paragens) if (visita(p, l)) p];
@@ -465,7 +482,8 @@ class _FolhaViagemState extends State<_FolhaViagem> {
           semDatas: _feita && _semDatas,
           cor: _cor,
           centro: o?.coord)
-        ..com = _com;
+        ..com = _com
+        ..quem = _nomes;
       if (!_feita) nova.espera = _espera.text.trim();
       if (o != null) nova.dias.first.paragens.add(Paragem(o.nome, o.coord));
       if (casa.definicoes.lar case final lar? when !nova.semDatas) partirDeCasa(nova, lar, ida: _deCasa, volta: _aCasa);
@@ -480,6 +498,7 @@ class _FolhaViagemState extends State<_FolhaViagem> {
         ..nome = nome
         ..inicio = inicio
         ..com = _com
+        ..quem = _nomes
         ..cor = _cor;
       // Um plano que aconteceu continua a lembrar-se do que ficou por ver.
       if (_feita && !viva.memoria()) viva.aconteceu = true;
@@ -501,6 +520,9 @@ class _FolhaViagemState extends State<_FolhaViagem> {
             : 'Viagem guardada',
         anular: anular);
   }
+
+  /// Quem vai a solo não leva nomes.
+  String get _nomes => _com == Companhia.solo ? '' : limpo(_quem.text, 200);
 
   void _apagar() => apagarViagem(context, widget.v!);
 
@@ -651,6 +673,10 @@ class _FolhaViagemState extends State<_FolhaViagem> {
             ),
           ),
       ]),
+      if (_com != null && _com != Companhia.solo || _com == null && _quem.text.isNotEmpty) ...[
+        const SizedBox(height: 18),
+        Campo('Nomes, se quiseres', _quem, dica: 'Por exemplo, Marta e João'),
+      ],
       const Seccao('Cor da viagem'),
       const SizedBox(height: 12),
       EscolhaDeCor(_cor, (c) => setState(() => _cor = c), comPadrao: true),

@@ -33,7 +33,7 @@ Lugarzinho melhorLugar(Viagem v, int dia, Coord c, {String hora = ''}) {
   final l = v.dias[dia].paragens, de = dia == 0 && l.isNotEmpty && ePonta(l.first) ? 1 : 0, ate = fimDoDia(v, dia);
   if (ate <= de) return Lugarzinho(dia, ate < de ? de.clamp(0, l.length) : ate, null);
   Lugarzinho em(int i) => Lugarzinho(dia, i, i > de ? l[i - 1] : null);
-  bool abre(int i) => i <= 0 || i >= l.length || const {Transporte.pe, Transporte.carro}.contains(l[i - 1].seguinte);
+  bool abre(int i) => i <= 0 || i >= l.length || const {Transporte.pe, Transporte.carro}.contains(l[i - 1].seguinte.via);
   if (hora.isNotEmpty) {
     var i = -1;
     for (var k = de; k < ate; k++) {

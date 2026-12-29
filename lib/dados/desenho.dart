@@ -21,6 +21,7 @@ Linha curva(Pt a, Pt b, Pt c, Pt d, [int n = 24]) => [
 const sinaisDeTransporte = {
   Transporte.pe: Tracos.pe,
   Transporte.carro: Tracos.carro,
+  Transporte.autocarro: Tracos.autocarro,
   Transporte.comboio: Tracos.comboio,
   Transporte.aviao: Tracos.aviao,
   Transporte.barco: Tracos.barco,

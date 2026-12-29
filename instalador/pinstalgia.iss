@@ -18,6 +18,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 CloseApplications=yes
+ChangesAssociations=yes
 SetupIconFile=..\windows\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\pinstalgia.exe
 OutputDir=..\publicar
@@ -39,6 +40,14 @@ Type: filesandordirs; Name: "{app}\data"
 
 [Files]
 Source: "..\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Registry]
+; Duplo clique numa viagem recebida abre-a na app.
+Root: HKA; Subkey: "Software\Classes\.pinstalgia"; ValueType: string; ValueName: ""; ValueData: "Pinstalgia.Viagem"; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.pinstalgia\OpenWithProgids"; ValueType: string; ValueName: "Pinstalgia.Viagem"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\Pinstalgia.Viagem"; ValueType: string; ValueName: ""; ValueData: "Viagem da Pinstalgia"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Pinstalgia.Viagem\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\pinstalgia.exe,0"
+Root: HKA; Subkey: "Software\Classes\Pinstalgia.Viagem\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\pinstalgia.exe"" ""%1"""
 
 [Icons]
 Name: "{autoprograms}\Pinstalgia"; Filename: "{app}\pinstalgia.exe"

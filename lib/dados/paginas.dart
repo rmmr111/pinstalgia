@@ -313,7 +313,7 @@ class Paginas {
       }
     }
     if (v.dormida(i) case final a?) {
-      o.add(_Item(0, a.bordo ? (a.nome == 'A bordo' ? 'Dormida a bordo' : 'Dormida a bordo: ${a.nome}') : a.nome, icone: 4));
+      o.add(_Item(0, a.meio == Transporte.cruzeiro ? (a.nome == 'A bordo' ? 'Dormida a bordo' : 'Dormida a bordo: ${a.nome}') : a.nome, icone: 4));
     }
     return o;
   }

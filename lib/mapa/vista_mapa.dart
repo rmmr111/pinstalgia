@@ -1053,7 +1053,7 @@ class _PintorMapa extends CustomPainter {
       }
       if (p.length < 2) continue;
       final cor = l.apagada ? t.apagado : l.cor ?? t.destaque;
-      if (mini || l.modo == Transporte.carro || l.modo == Transporte.comboio || l.modo == Transporte.funicular) {
+      if (mini || l.modo.via == Transporte.carro || l.modo == Transporte.comboio || l.modo == Transporte.funicular) {
         final cheia = _tracos(p, tudo, 1e9, 0);
         final comboio = (l.modo == Transporte.comboio || l.modo == Transporte.funicular) && !mini && !l.apagada;
         c.drawRawPoints(ui.PointMode.lines, cheia, _pincel(cor, mini ? 1.6 : l.apagada ? 1.2 : comboio ? 3.4 : 2));
@@ -1460,6 +1460,7 @@ class _PintorMapa extends CustomPainter {
       final o = px(q), d = switch (modo) {
         Transporte.pe => Tracos.pe,
         Transporte.carro => Tracos.carro,
+        Transporte.autocarro => Tracos.autocarro,
         Transporte.comboio => Tracos.comboio,
         Transporte.aviao => Tracos.aviao,
         Transporte.barco => Tracos.barco,

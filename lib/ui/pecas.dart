@@ -566,3 +566,46 @@ class ContornoDuplo extends StatelessWidget {
         ]),
       );
 }
+
+/// Uma escolha entre várias.
+class Opcao extends StatelessWidget {
+  const Opcao(this.nome, this.valor, this.aoTocar, {super.key, this.nota = '', this.linha = false});
+  final String nome, nota;
+  final bool valor, linha;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tons;
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: valor,
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: aoTocar,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 46),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: linha ? BoxDecoration(border: Border(bottom: BorderSide(color: t.linha))) : null,
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(
+              width: 20,
+              height: 20,
+              margin: const EdgeInsets.only(top: 3, right: 14),
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: valor ? t.destaque : t.suave, width: 1.4)),
+              child: valor ? DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, color: t.destaque)) : null,
+            ),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(nome, style: context.corpo),
+                if (nota.isNotEmpty) Text(nota, style: context.italico),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
