@@ -198,8 +198,10 @@ const ECRAS=[
  {f:'lista',pt:['Todas as viagens','Cada uma com o seu mapa, com quem foste e como correu.'],en:['Every trip','Each with its map, who you went with and how it went.']},
  {f:'mapa',pt:['O mapa da viagem','Os pontos ligados pelo caminho, de carro, comboio ou a pé.'],en:['The trip map','Stops joined by the way you went: by car, train or on foot.']},
  {f:'diario',pt:['O diário','Uma nota por sítio ou por dia, se te apetecer.'],en:['The journal','A note per place or per day, if you feel like it.']},
+ {f:'passagem',pt:['De cidade em cidade','Como foste de um dia para o outro, mesmo a dormir num comboio, avião, navio ou autocarro.'],en:['From city to city','How you got from one day to the next, even asleep on a train, plane, ship or bus.']},
  {f:'plano',pt:['O plano','Horas, alojamento e sugestões do que há por perto.'],en:['The plan','Times, places to stay and ideas for what is nearby.']},
  {f:'mundo',pt:['O mundo','Os países onde estiveste e os que já planeaste.'],en:['The world','Countries you have been to and the ones you are planning.']},
+ {f:'partilhar',pt:['Partilhar uma viagem','Quem a recebe guarda-a como ideia ou como memória. Tu escolhes o que vai.'],en:['Share a trip','Whoever gets it keeps it as an idea or a memory. You choose what goes.']},
 ];
 document.getElementById('ecras').innerHTML=ECRAS.map(e=>`<figure><div class="ecra">${['claro','escuro'].map(t=>`<img class="${t.slice(0,3)}" src="img/ecra-${e.f}-${t}.webp" width="780" height="1688" loading="lazy" alt="${e.pt[0]}">`).join('')}</div><figcaption><span lang="pt"><b>${e.pt[0]}</b>${e.pt[1]}</span><span lang="en"><b>${e.en[0]}</b>${e.en[1]}</span></figcaption></figure>`).join('');
 
